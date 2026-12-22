@@ -13,7 +13,7 @@ let hus;
 let status;
 let vinduer = [];
 let dør;
-const tom = h => ({ svar: Array(h.oppgaver.length).fill(null), ferdig: false, hint: {}, tid: 0 });
+const tom = h => ({ svar: Array(h.oppgaver.length).fill(null), ferdig: false, hint: {}, tid: 0, forsøk: 1, beste: null });
 const hent = h => {
   try {
     const lagret = JSON.parse(localStorage.getItem(h.lagring));
@@ -49,15 +49,22 @@ document.addEventListener('visibilitychange', () => {
 addEventListener('pagehide', () => { if (status.startet) { tell(); lagre(); } });
 
 function varighet(ms) {
-  const min = Math.round(ms / 60000);
-  if (min < 1) return 'under ett minutt';
-  const t = Math.floor(min / 60);
-  const m = min % 60;
-  return [t && `${t} ${t === 1 ? 'time' : 'timer'}`, m && `${m} ${m === 1 ? 'minutt' : 'minutter'}`].filter(Boolean).join(' og ');
+  const sek = Math.max(1, Math.round(ms / 1000));
+  const del = (n, en, flere) => n ? `${n} ${n === 1 ? en : flere}` : '';
+  const deler = sek < 3600
+    ? [del(Math.floor(sek / 60), 'minutt', 'minutter'), del(sek % 60, 'sekund', 'sekunder')]
+    : [del(Math.floor(sek / 3600), 'time', 'timer'), del(Math.floor(sek % 3600 / 60), 'minutt', 'minutter')];
+  return deler.filter(Boolean).join(' og ');
 }
 function resultat() {
   const hint = Object.values(status.hint).reduce((a, b) => a + b, 0);
-  return `${status.tid ? ` på ${varighet(status.tid)}` : ''} ${hint ? `med ${hint} hint` : 'uten hint'}`;
+  const tid = status.tid ? ` på ${varighet(status.tid)}` : '';
+  const forsøk = status.forsøk > 1 ? ` på ${status.forsøk}. forsøk` : '';
+  return `${tid} ${hint ? `med ${hint} hint` : 'uten hint'}${forsøk && tid ? ',' : ''}${forsøk}`;
+}
+// Raskeste fullførte tid overlever «Begynn på nytt», og det gjør antall forsøk også
+function raskeste() {
+  return Math.min(status.beste ?? Infinity, status.ferdig && status.tid ? status.tid : Infinity);
 }
 
 const del = $('#del');
@@ -135,7 +142,7 @@ function vis() {
   dør.setAttribute('aria-label', status.ferdig ? 'Døra er åpen' : 'Døra, skriv inn løsningsordet');
   $('#nullstill').hidden = !n;
   del.hidden = !status.ferdig;
-  if (status.ferdig) $('#status').textContent = `Døra er åpen! Du løste rebusen${resultat()}. God jul fra Heimekontoret!`;
+  if (status.ferdig) $('#status').textContent = `Døra er åpen! Du løste rebusen${resultat()}.${status.beste ? ` Raskeste tid er ${varighet(raskeste())}.` : ''} God jul fra Heimekontoret!`;
   else if (n === hus.oppgaver.length) $('#status').textContent = 'Alle lysene er tent. Stokk om på bokstavene, og trykk på døra når du har ordet.';
   else if (n) $('#status').textContent = `${n} av ${hus.oppgaver.length} rebuser er løst. Bokstavene i vinduene blir ordet som åpner døra.`;
   else $('#status').textContent = 'Hvert vindu skjuler en rebus. Løs den, så tennes lyset og du får en bokstav. Bokstavene blir ordet som åpner døra.';
@@ -223,7 +230,8 @@ boks.onclick = e => {
 const nullstill = $('#nullstill');
 nullstill.onclick = () => {
   if (nullstill.dataset.sikker) {
-    status = tom(hus);
+    const beste = raskeste();
+    status = { ...tom(hus), forsøk: status.forsøk + 1, beste: beste === Infinity ? null : beste };
     sist = null;
     lagre();
     delete nullstill.dataset.sikker;
@@ -231,7 +239,7 @@ nullstill.onclick = () => {
     vis();
   } else {
     nullstill.dataset.sikker = 1;
-    nullstill.textContent = 'Trykk igjen for å slette alle svarene';
+    nullstill.textContent = 'Trykk igjen for å slette svarene. Det telles som et nytt forsøk';
     setTimeout(() => { delete nullstill.dataset.sikker; nullstill.textContent = 'Begynn på nytt'; }, 4000);
   }
 };

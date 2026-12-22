@@ -1,0 +1,43 @@
+<!doctype html>
+<html lang="nb">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Julerebus fra Heimekontoret</title>
+  <meta name="description" content="Løs åtte rebuser, tenn lysene i huset og finn ordet som åpner døra.">
+  <meta name="theme-color" content="#26379a">
+  <meta property="og:title" content="Julerebus fra Heimekontoret">
+  <meta property="og:description" content="Løs åtte rebuser, tenn lysene i huset og finn ordet som åpner døra.">
+  <link rel="icon" href="favicon.svg" type="image/svg+xml">
+  <link rel="stylesheet" href="style.css">
+  <script src="spill.js" defer></script>
+</head>
+<body>
+  <canvas id="snøfall" aria-hidden="true"></canvas>
+  <main>
+    <header>
+      <h1>Julerebus</h1>
+      <p id="status">Hvert vindu skjuler en rebus. Løs den, så tennes lyset og du får en bokstav. De åtte bokstavene blir ordet som åpner døra.</p>
+    </header>
+    <div class="fasade"></div>
+    <noscript>Spillet trenger JavaScript.</noscript>
+  </main>
+  <footer>
+    <p>Laget av <a href="https://heimekontoret.no">Heimekontoret</a></p>
+    <button id="nullstill" class="lenke" hidden>Begynn på nytt</button>
+  </footer>
+
+  <dialog aria-labelledby="tittel">
+    <button class="lukk" aria-label="Lukk">×</button>
+    <h2 id="tittel"></h2>
+    <div class="biter"></div>
+    <form>
+      <label for="svar"></label>
+      <input id="svar" autocomplete="off" autocapitalize="characters" autocorrect="off" spellcheck="false" enterkeyhint="done">
+      <button class="knapp">Sjekk svaret</button>
+    </form>
+    <p class="melding" aria-live="polite"></p>
+    <button class="lenke hint"></button>
+  </dialog>
+</body>
+</html>

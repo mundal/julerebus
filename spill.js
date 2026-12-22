@@ -74,9 +74,12 @@ const del = $('#del');
 const kopier = $('#kopier');
 // Bildet lages på forhånd, for nettleseren krever at delingen skjer rett etter trykket
 let bilde = null;
+let bildeUrl = '';
 async function klargjørBilde() {
   const dette = hus;
   bilde = null;
+  del.disabled = true;
+  $('#bilde').removeAttribute('src');
   const sum = antallHint();
   const data = await lagBilde({
     nr: hus.nr,
@@ -86,23 +89,27 @@ async function klargjørBilde() {
     tid: status.tid ? varighet(status.tid) : 'Løst!',
     detaljer: `${sum ? `${sum} hint` : 'Uten hint'}, ${status.forsøk > 1 ? `${status.forsøk}. forsøk` : 'første forsøk'}`,
   });
-  if (data && dette === hus && status.ferdig) bilde = new File([data], `julerebus-nr-${hus.nr}.png`, { type: 'image/png' });
+  if (!data || dette !== hus || !status.ferdig) return;
+  bilde = new File([data], `julerebus-nr-${hus.nr}.png`, { type: 'image/png' });
+  URL.revokeObjectURL(bildeUrl);
+  bildeUrl = URL.createObjectURL(bilde);
+  $('#bilde').src = bildeUrl;
+  $('#bilde').alt = `Julerebus nr. ${hus.nr} løst${resultat()}`;
+  del.disabled = false;
 }
 const kanDele = innhold => !!navigator.canShare?.(innhold);
 if (!navigator.share) del.textContent = 'Last ned bildet';
 del.onclick = async () => {
   if (!navigator.share) {
-    if (!bilde) return;
     const a = document.createElement('a');
-    a.href = URL.createObjectURL(bilde);
+    a.href = bildeUrl;
     a.download = bilde.name;
     a.click();
-    setTimeout(() => URL.revokeObjectURL(a.href), 5000);
     return;
   }
-  const medBilde = bilde && { files: [bilde], text: delt() };
+  const medBilde = { files: [bilde], text: delt() };
   try {
-    await navigator.share(medBilde && kanDele(medBilde) ? medBilde : { text: delt() });
+    await navigator.share(kanDele(medBilde) ? medBilde : { text: delt() });
   } catch (e) { if (e.name !== 'AbortError') kopier.click(); }
 };
 kopier.onclick = async () => {
@@ -129,7 +136,7 @@ function flyttInn() {
   document.documentElement.style.setProperty('--vegg', hus.vegg);
   $('meta[name=theme-color]').content = hus.vegg;
   $('h1').textContent = `Julerebus nr. ${hus.nr}`;
-  if (boks.open) boks.close();
+  document.querySelectorAll('dialog[open]').forEach(d => d.close());
   fasade.innerHTML = '';
   vinduer = hus.oppgaver.map((_, i) => {
     const v = document.createElement('button');
@@ -173,7 +180,7 @@ function vis() {
   dør.classList.toggle('åpen', status.ferdig);
   dør.setAttribute('aria-label', status.ferdig ? 'Døra er åpen' : 'Døra, skriv inn løsningsordet');
   $('#nullstill').hidden = !n;
-  $('.deling').hidden = !status.ferdig;
+  $('#visresultat').hidden = !status.ferdig;
   if (status.ferdig) $('#status').textContent = `Døra er åpen! Du løste rebusen${resultat()}.${status.beste ? ` Raskeste tid er ${varighet(raskeste())}.` : ''} God jul fra Heimekontoret!`;
   else if (n === hus.oppgaver.length) $('#status').textContent = 'Alle lysene er tent. Stokk om på bokstavene, og trykk på døra når du har ordet.';
   else if (n) $('#status').textContent = `${n} av ${hus.oppgaver.length} rebuser er løst. Bokstavene i vinduene blir ordet som åpner døra.`;
@@ -255,11 +262,15 @@ hintknapp.onclick = () => {
   lagre();
   visHint();
 };
-$('.lukk').onclick = () => boks.close();
-boks.onclick = e => {
-  const r = boks.getBoundingClientRect();
-  if (e.target === boks && (e.clientY < r.top || e.clientY > r.bottom || e.clientX < r.left || e.clientX > r.right)) boks.close();
-};
+// Lukkes med krysset eller et trykk utenfor
+document.querySelectorAll('dialog').forEach(d => {
+  d.querySelector('.lukk').onclick = () => d.close();
+  d.onclick = e => {
+    const r = d.getBoundingClientRect();
+    if (e.target === d && (e.clientY < r.top || e.clientY > r.bottom || e.clientX < r.left || e.clientX > r.right)) d.close();
+  };
+});
+$('#visresultat').onclick = () => $('#kort').showModal();
 
 // Krever to trykk, så ingen mister fremgangen ved et uhell
 const nullstill = $('#nullstill');

@@ -9,10 +9,10 @@
   <meta property="og:title" content="Julerebus fra Heimekontoret">
   <meta property="og:description" content="Løs rebusene, tenn lysene i huset og finn ordet som åpner døra.">
   <link rel="icon" href="favicon.svg" type="image/svg+xml">
-  <link rel="stylesheet" href="style.css?v=6">
-  <script src="rebuser.js?v=6" defer></script>
-  <script src="bilde.js?v=6" defer></script>
-  <script src="spill.js?v=6" defer></script>
+  <link rel="stylesheet" href="style.css?v=7">
+  <script src="rebuser.js?v=7" defer></script>
+  <script src="bilde.js?v=7" defer></script>
+  <script src="spill.js?v=7" defer></script>
 </head>
 <body>
   <canvas id="snøfall" aria-hidden="true"></canvas>
@@ -20,10 +20,7 @@
     <header>
       <h1>Julerebus</h1>
       <p id="status"></p>
-      <div class="deling" hidden>
-        <button id="del" class="knapp">Del resultatet</button>
-        <button id="kopier" class="knapp">Kopier teksten</button>
-      </div>
+      <button id="visresultat" class="knapp" hidden>Vis resultatet</button>
     </header>
     <div class="fasade"></div>
     <noscript>Spillet trenger JavaScript.</noscript>
@@ -45,6 +42,16 @@
     </form>
     <p class="melding" aria-live="polite"></p>
     <button class="lenke hint"></button>
+  </dialog>
+
+  <dialog id="kort" aria-labelledby="korttittel">
+    <button class="lukk" aria-label="Lukk">×</button>
+    <h2 id="korttittel">Resultatet ditt</h2>
+    <img id="bilde" width="1080" height="1350" alt="">
+    <div class="deling">
+      <button id="del" class="knapp">Del bildet</button>
+      <button id="kopier" class="knapp">Kopier teksten</button>
+    </div>
   </dialog>
 </body>
 </html>

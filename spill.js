@@ -56,8 +56,9 @@ function varighet(ms) {
     : [del(Math.floor(sek / 3600), 'time', 'timer'), del(Math.floor(sek % 3600 / 60), 'minutt', 'minutter')];
   return deler.filter(Boolean).join(' og ');
 }
+const antallHint = () => Object.values(status.hint).reduce((a, b) => a + b, 0);
 function resultat() {
-  const hint = Object.values(status.hint).reduce((a, b) => a + b, 0);
+  const hint = antallHint();
   const tid = status.tid ? ` på ${varighet(status.tid)}` : '';
   const forsøk = status.forsøk > 1 ? ` på ${status.forsøk}. forsøk` : '';
   return `${tid} ${hint ? `med ${hint} hint` : 'uten hint'}${forsøk && tid ? ',' : ''}${forsøk}`;
@@ -71,9 +72,38 @@ function raskeste() {
 const delt = () => `Jeg løste Julerebus nr. ${hus.nr}${resultat()}. Klarer du det bedre? https://jul.heimekontoret.no/#nr-${hus.nr}`;
 const del = $('#del');
 const kopier = $('#kopier');
-del.hidden = !navigator.share;
+// Bildet lages på forhånd, for nettleseren krever at delingen skjer rett etter trykket
+let bilde = null;
+async function klargjørBilde() {
+  const dette = hus;
+  bilde = null;
+  const sum = antallHint();
+  const data = await lagBilde({
+    nr: hus.nr,
+    vegg: hus.vegg,
+    farger,
+    hint: hus.oppgaver.map((_, i) => status.hint[i] || 0),
+    tid: status.tid ? varighet(status.tid) : 'Løst!',
+    detaljer: `${sum ? `${sum} hint` : 'Uten hint'}, ${status.forsøk > 1 ? `${status.forsøk}. forsøk` : 'første forsøk'}`,
+  });
+  if (data && dette === hus && status.ferdig) bilde = new File([data], `julerebus-nr-${hus.nr}.png`, { type: 'image/png' });
+}
+const kanDele = innhold => !!navigator.canShare?.(innhold);
+if (!navigator.share) del.textContent = 'Last ned bildet';
 del.onclick = async () => {
-  try { await navigator.share({ text: delt() }); } catch (e) { if (e.name !== 'AbortError') kopier.click(); }
+  if (!navigator.share) {
+    if (!bilde) return;
+    const a = document.createElement('a');
+    a.href = URL.createObjectURL(bilde);
+    a.download = bilde.name;
+    a.click();
+    setTimeout(() => URL.revokeObjectURL(a.href), 5000);
+    return;
+  }
+  const medBilde = bilde && { files: [bilde], text: delt() };
+  try {
+    await navigator.share(medBilde && kanDele(medBilde) ? medBilde : { text: delt() });
+  } catch (e) { if (e.name !== 'AbortError') kopier.click(); }
 };
 kopier.onclick = async () => {
   try {
@@ -148,7 +178,10 @@ function vis() {
   else if (n === hus.oppgaver.length) $('#status').textContent = 'Alle lysene er tent. Stokk om på bokstavene, og trykk på døra når du har ordet.';
   else if (n) $('#status').textContent = `${n} av ${hus.oppgaver.length} rebuser er løst. Bokstavene i vinduene blir ordet som åpner døra.`;
   else $('#status').textContent = 'Hvert vindu skjuler en rebus. Løs den, så tennes lyset og du får en bokstav. Bokstavene blir ordet som åpner døra.';
-  if (status.ferdig) snø();
+  if (status.ferdig) {
+    snø();
+    klargjørBilde();
+  }
   $('#snøfall').hidden = !status.ferdig;
   visGate();
 }

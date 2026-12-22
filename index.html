@@ -9,9 +9,9 @@
   <meta property="og:title" content="Julerebus fra Heimekontoret">
   <meta property="og:description" content="Løs rebusene, tenn lysene i huset og finn ordet som åpner døra.">
   <link rel="icon" href="favicon.svg" type="image/svg+xml">
-  <link rel="stylesheet" href="style.css?v=4">
-  <script src="rebuser.js?v=4" defer></script>
-  <script src="spill.js?v=4" defer></script>
+  <link rel="stylesheet" href="style.css?v=5">
+  <script src="rebuser.js?v=5" defer></script>
+  <script src="spill.js?v=5" defer></script>
 </head>
 <body>
   <canvas id="snøfall" aria-hidden="true"></canvas>
@@ -19,7 +19,10 @@
     <header>
       <h1>Julerebus</h1>
       <p id="status"></p>
-      <button id="del" class="knapp" hidden>Del resultatet</button>
+      <div class="deling" hidden>
+        <button id="del" class="knapp">Del resultatet</button>
+        <button id="kopier" class="knapp">Kopier teksten</button>
+      </div>
     </header>
     <div class="fasade"></div>
     <noscript>Spillet trenger JavaScript.</noscript>

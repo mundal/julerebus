@@ -67,20 +67,22 @@ function raskeste() {
   return Math.min(status.beste ?? Infinity, status.ferdig && status.tid ? status.tid : Infinity);
 }
 
+// Lenken ligger i selve teksten. Sendes den som eget felt, dropper mange apper teksten.
+const delt = () => `Jeg løste Julerebus nr. ${hus.nr}${resultat()}. Klarer du det bedre? https://jul.heimekontoret.no/#nr-${hus.nr}`;
 const del = $('#del');
+const kopier = $('#kopier');
+del.hidden = !navigator.share;
 del.onclick = async () => {
-  const text = `Jeg løste Julerebus nr. ${hus.nr}${resultat()}. Klarer du det bedre?`;
-  const url = `https://jul.heimekontoret.no/#nr-${hus.nr}`;
-  if (navigator.share) {
-    try { await navigator.share({ text, url }); return; } catch (e) { if (e.name === 'AbortError') return; }
-  }
+  try { await navigator.share({ text: delt() }); } catch (e) { if (e.name !== 'AbortError') kopier.click(); }
+};
+kopier.onclick = async () => {
   try {
-    await navigator.clipboard.writeText(`${text} ${url}`);
-    del.textContent = 'Kopiert';
+    await navigator.clipboard.writeText(delt());
+    kopier.textContent = 'Kopiert';
   } catch {
-    del.textContent = 'Kunne ikke kopiere';
+    kopier.textContent = 'Kunne ikke kopiere';
   }
-  setTimeout(() => { del.textContent = 'Del resultatet'; }, 2500);
+  setTimeout(() => { kopier.textContent = 'Kopier teksten'; }, 2500);
 };
 
 // Huset
@@ -141,7 +143,7 @@ function vis() {
   dør.classList.toggle('åpen', status.ferdig);
   dør.setAttribute('aria-label', status.ferdig ? 'Døra er åpen' : 'Døra, skriv inn løsningsordet');
   $('#nullstill').hidden = !n;
-  del.hidden = !status.ferdig;
+  $('.deling').hidden = !status.ferdig;
   if (status.ferdig) $('#status').textContent = `Døra er åpen! Du løste rebusen${resultat()}.${status.beste ? ` Raskeste tid er ${varighet(raskeste())}.` : ''} God jul fra Heimekontoret!`;
   else if (n === hus.oppgaver.length) $('#status').textContent = 'Alle lysene er tent. Stokk om på bokstavene, og trykk på døra når du har ordet.';
   else if (n) $('#status').textContent = `${n} av ${hus.oppgaver.length} rebuser er løst. Bokstavene i vinduene blir ordet som åpner døra.`;

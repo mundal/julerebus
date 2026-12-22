@@ -95,3 +95,8 @@ dialog :focus-visible { outline-color: var(--vegg); }
 
 @media (max-width: 26rem) { form { grid-template-columns: 1fr; } }
 @media (prefers-reduced-motion: reduce) { .glass, .blad, .gran .pynt { transition: none; } }
+
+/* Titler vist med bilder, uten pluss og regler */
+.tittel { gap: .35rem; }
+.tittel .bilde { font-size: clamp(2.6rem, 14vw, 3.6rem); }
+.tittel .regel { display: none; }

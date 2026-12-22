@@ -1,5 +1,5 @@
 // Tegner resultatet som et bilde (1080 × 1350) til deling. Bokstavene er med vilje utelatt.
-async function lagBilde({ nr, vegg, farger, hint, tid, detaljer }) {
+async function lagBilde({ nr, vegg, dør, farger, hint, tid, detaljer }) {
   await Promise.all([600, 800].map(v => document.fonts.load(`${v} 80px "Schibsted Grotesk"`)));
   const B = 1080, H = 1350, M = 80, bakke = 1180;
   const c = document.createElement('canvas');
@@ -93,8 +93,8 @@ async function lagBilde({ nr, vegg, farger, hint, tid, detaljer }) {
   sti('M57 44 74 76H66l16 28H72l16 28H26l16-28H32l16-28H40z', '#1f6b4f', tx, ty, s);
   sti('M57 34l3 7 7 .5-5.500 4.500 2 7-6.500-4-6.500 4 2-7-5.500-4.500 7-.5z', '#d23b33', tx, ty, s);
   [[57, 70], [48, 96], [67, 112]].forEach(([a, e]) => prikk(tx + a * s, ty + e * s, 5, '#ffe2a0'));
-  flate('#d23b33', [dx, dy], [dx - 84, dy - 26], [dx - 84, bakke + 28], [dx, bakke]);
-  flate('#b02d27', [dx - 14, dy + 158], [dx - 70, dy + 162], [dx - 70, bakke - 2], [dx - 14, bakke - 22]);
+  flate(dør, [dx, dy], [dx - 84, dy - 26], [dx - 84, bakke + 28], [dx, bakke]);
+  skygge(0.22, [dx - 14, dy + 158], [dx - 70, dy + 162], [dx - 70, bakke - 2], [dx - 14, bakke - 22]);
   x.strokeStyle = '#1f6b4f';
   x.lineWidth = 13;
   x.beginPath();

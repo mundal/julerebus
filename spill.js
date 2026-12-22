@@ -31,7 +31,7 @@ const felt = $('#svar');
 const melding = $('.melding');
 const hintknapp = $('.hint');
 const rolig = matchMedia('(prefers-reduced-motion: reduce)').matches;
-const bokstav = i => status.svar[i]?.[hus.oppgaver[i].hent - 1];
+const bokstav = i => status.svar[i] && rens(status.svar[i])[hus.oppgaver[i].hent - 1];
 const antallLøst = () => status.svar.filter(Boolean).length;
 
 // Tiden teller bare mens siden er synlig, fra første vindu åpnes til døra går opp
@@ -84,6 +84,7 @@ async function klargjørBilde() {
   const data = await lagBilde({
     nr: hus.nr,
     vegg: hus.vegg,
+    dør: hus.dør || '#d23b33',
     farger,
     hint: hus.oppgaver.map((_, i) => status.hint[i] || 0),
     tid: status.tid ? varighet(status.tid) : 'Løst!',
@@ -134,6 +135,7 @@ function flyttInn() {
   sist = null;
   tell();
   document.documentElement.style.setProperty('--vegg', hus.vegg);
+  document.documentElement.style.setProperty('--dør', hus.dør || '#d23b33');
   $('meta[name=theme-color]').content = hus.vegg;
   $('h1').textContent = `Julerebus nr. ${hus.nr}`;
   document.querySelectorAll('dialog[open]').forEach(d => d.close());
@@ -150,7 +152,7 @@ function flyttInn() {
   });
   fasade.insertAdjacentHTML('beforeend', `${gran}<button class="dør">
   <svg viewBox="0 0 100 160" aria-hidden="true" preserveAspectRatio="xMidYMax slice"><path fill="#9c6a35" d="M0 138h100v22H0z"/><path fill="#7c4f28" d="M52 128h10v14H52z"/><path fill="#1f6b4f" d="M57 44 74 76H66l16 28H72l16 28H26l16-28H32l16-28H40z"/><g fill="#ffe2a0"><circle cx="57" cy="70" r="3"/><circle cx="48" cy="96" r="3"/><circle cx="67" cy="112" r="3"/></g><path fill="#d23b33" d="M57 34l3 7 7 .5-5.500 4.500 2 7-6.500-4-6.500 4 2-7-5.500-4.500 7-.5z"/></svg>
-    <span class="blad"><svg viewBox="0 0 100 160" aria-hidden="true" preserveAspectRatio="none"><path fill="#b02d27" d="M14 88h72v58H14z"/><circle cx="50" cy="46" r="22" fill="none" stroke="#1f6b4f" stroke-width="11"/><path fill="#ffe2a0" d="M50 62l-13 10V56zM50 62l13 10V56z"/><circle cx="88" cy="82" r="4" fill="#ffc163"/></svg></span></button>${gran}`);
+    <span class="blad"><svg viewBox="0 0 100 160" aria-hidden="true" preserveAspectRatio="none"><path fill="#161f5c" opacity=".22" d="M14 88h72v58H14z"/><circle cx="50" cy="46" r="22" fill="none" stroke="#1f6b4f" stroke-width="11"/><path fill="#ffe2a0" d="M50 62l-13 10V56zM50 62l13 10V56z"/><circle cx="88" cy="82" r="4" fill="#ffc163"/></svg></span></button>${gran}`);
   dør = $('.dør');
   dør.onclick = () => åpne('dør');
   perspektiv();
@@ -163,7 +165,7 @@ function visGate() {
     const ferdig = (h === hus ? status : hent(h)).ferdig;
     return `<a href="#nr-${h.nr}" class="${ferdig ? 'ferdig' : ''}" ${h === hus ? 'aria-current="page"' : ''}
       aria-label="Rebus nr. ${h.nr}${ferdig ? ', løst' : ''}">
-      <svg viewBox="0 0 60 64" aria-hidden="true"><path fill="#161f5c" d="M30 2 60 26H0z"/><path fill="${h.vegg}" d="M6 26h48v38H6z"/><path class="rute" d="M12 32h11v12H12zM37 32h11v12H37z"/><path fill="#d23b33" d="M24 48h12v16H24z"/></svg>
+      <svg viewBox="0 0 60 64" aria-hidden="true"><path fill="#161f5c" d="M30 2 60 26H0z"/><path fill="${h.vegg}" d="M6 26h48v38H6z"/><path class="rute" d="M12 32h11v12H12zM37 32h11v12H37z"/><path fill="${h.dør || '#d23b33'}" d="M24 48h12v16H24z"/></svg>
       <span>${h.nr}</span></a>`;
   }).join('') + '<p>Flere hus kommer</p>';
 }
@@ -184,7 +186,7 @@ function vis() {
   if (status.ferdig) $('#status').textContent = `Døra er åpen! Du løste rebusen${resultat()}.${status.beste ? ` Raskeste tid er ${varighet(raskeste())}.` : ''} God jul fra Heimekontoret!`;
   else if (n === hus.oppgaver.length) $('#status').textContent = 'Alle lysene er tent. Stokk om på bokstavene, og trykk på døra når du har ordet.';
   else if (n) $('#status').textContent = `${n} av ${hus.oppgaver.length} rebuser er løst. Bokstavene i vinduene blir ordet som åpner døra.`;
-  else $('#status').textContent = 'Hvert vindu skjuler en rebus. Løs den, så tennes lyset og du får en bokstav. Bokstavene blir ordet som åpner døra.';
+  else $('#status').textContent = hus.regler || 'Hvert vindu skjuler en rebus. Løs den, så tennes lyset og du får en bokstav. Bokstavene blir ordet som åpner døra.';
   if (status.ferdig) {
     snø();
     klargjørBilde();
@@ -217,17 +219,19 @@ function åpne(i) {
   felt.value = '';
   const erDør = i === 'dør';
   const løst = erDør ? status.ferdig : status.svar[i];
-  $('#tittel').textContent = erDør ? (løst ? 'God jul!' : 'Løsningsordet') : `Vindu ${i + 1}`;
+  $('#tittel').textContent = erDør ? (løst ? 'God jul!' : 'Løsningsordet') : `Vindu ${i + 1}${hus.oppgaver[i].type ? `: ${hus.oppgaver[i].type}` : ''}`;
   $('.biter').innerHTML = erDør
     ? hus.oppgaver.map((_, j) => `<span class="brikke bit">${bokstav(j) || '?'}</span>`).join('')
-    : hus.oppgaver[i].biter.map(tegnBit).join('<span class="pluss">+</span>');
+    : hus.oppgaver[i].biter.map(tegnBit).join(hus.oppgaver[i].ord ? '' : '<span class="pluss">+</span>');
+  $('.biter').classList.toggle('tittel', !erDør && !!hus.oppgaver[i].ord);
   skjema.hidden = !!løst;
   if (løst) {
     melding.textContent = erDør ? 'Du løste alle rebusene og fant ordet.' : `${løst} ga deg bokstaven ${bokstav(i)}.`;
     hintknapp.hidden = true;
   } else {
-    const n = erDør ? hus.løsning.antall : hus.oppgaver[i].antall;
-    $('label').textContent = erDør ? `Stokk om på bokstavene (${n} bokstaver)` : `Hvilket ord er dette? (${n} bokstaver)`;
+    const { antall, ord } = erDør ? hus.løsning : hus.oppgaver[i];
+    const n = ord ? `${ord.join(' + ')}` : antall;
+    $('label').textContent = erDør ? `Stokk om på bokstavene (${n} bokstaver)` : `${hus.spørsmål || 'Hvilket ord er dette?'} (${n} bokstaver)`;
     visHint();
   }
   if (!løst && !status.startet) {
@@ -244,14 +248,14 @@ skjema.onsubmit = async e => {
   const svar = rens(felt.value);
   if (!svar) return;
   const i = aktiv;
-  if (await hash(svar) !== hus.fasit[i === 'dør' ? hus.oppgaver.length : i]) {
+  if (![hus.fasit[i === 'dør' ? hus.oppgaver.length : i]].flat().includes(await hash(svar))) {
     feil = true;
     visHint();
     felt.select();
     return;
   }
   tell();
-  if (i === 'dør') status.ferdig = true; else status.svar[i] = svar;
+  if (i === 'dør') status.ferdig = true; else status.svar[i] = felt.value.trim().toLocaleUpperCase('nb');
   lagre();
   boks.close();
   vis();

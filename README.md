@@ -11,3 +11,5 @@ Fasaden har fire vinduer i bredden, så fire, åtte eller tolv oppgaver passer b
 
 Svarene ligger bare som SHA-256-hash. Lag ny hash i nettleserkonsollen med `await hash('SVARET')`.
 Hintene ligger i klartekst, siden alle kan få dem opp i spillet uansett.
+
+Øk `?v=` i `index.html` når du endrer CSS eller JavaScript, så ingen får en blanding av gamle og nye filer.

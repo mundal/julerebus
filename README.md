@@ -1,8 +1,13 @@
 # Julerebus
 
-Åtte rebuser, åtte bokstaver og ett løsningsord. Statisk side uten byggesteg.
+En gate med julerebuser. Hvert hus har rebuser i vinduene og et løsningsord som åpner døra. Statisk side uten byggesteg.
 
 Kjør lokalt: `python3 -m http.server` og åpne http://localhost:8000
 
-Svarene ligger bare som SHA-256-hash i `spill.js`. Lag ny hash i nettleserkonsollen med `await hash('SVARET')`.
+## Legge til en ny rebus
+
+Kopier det siste huset i `rebuser.js`, og gi det nytt `nr`, `lagring`, `vegg`, oppgaver og fasit. Navigasjonen lager seg selv, og siste hus vises først.
+Fasaden har fire vinduer i bredden, så fire, åtte eller tolv oppgaver passer best.
+
+Svarene ligger bare som SHA-256-hash. Lag ny hash i nettleserkonsollen med `await hash('SVARET')`.
 Hintene ligger i klartekst, siden alle kan få dem opp i spillet uansett.

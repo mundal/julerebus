@@ -4,12 +4,13 @@
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <title>Julerebus fra Heimekontoret</title>
-  <meta name="description" content="Løs åtte rebuser, tenn lysene i huset og finn ordet som åpner døra.">
+  <meta name="description" content="Løs rebusene, tenn lysene i huset og finn ordet som åpner døra.">
   <meta name="theme-color" content="#26379a">
   <meta property="og:title" content="Julerebus fra Heimekontoret">
-  <meta property="og:description" content="Løs åtte rebuser, tenn lysene i huset og finn ordet som åpner døra.">
+  <meta property="og:description" content="Løs rebusene, tenn lysene i huset og finn ordet som åpner døra.">
   <link rel="icon" href="favicon.svg" type="image/svg+xml">
   <link rel="stylesheet" href="style.css">
+  <script src="rebuser.js" defer></script>
   <script src="spill.js" defer></script>
 </head>
 <body>
@@ -17,12 +18,13 @@
   <main>
     <header>
       <h1>Julerebus</h1>
-      <p id="status">Hvert vindu skjuler en rebus. Løs den, så tennes lyset og du får en bokstav. De åtte bokstavene blir ordet som åpner døra.</p>
+      <p id="status"></p>
     </header>
     <div class="fasade"></div>
     <noscript>Spillet trenger JavaScript.</noscript>
   </main>
   <footer>
+    <nav class="gate" aria-label="Alle rebusene"></nav>
     <p>Laget av <a href="https://heimekontoret.no">Heimekontoret</a></p>
     <button id="nullstill" class="lenke" hidden>Begynn på nytt</button>
   </footer>

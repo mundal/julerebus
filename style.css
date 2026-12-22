@@ -7,7 +7,7 @@
 @property --lys { syntax: "<color>"; inherits: true; initial-value: #31429f; }
 @property --tegn { syntax: "<color>"; inherits: true; initial-value: #8293e6; }
 
-:root { --vegg: #26379a; --skygge: #1f2e86; --natt: #161f5c; --karm: #f3f5ff; --snø: #e8edfa; --dør: #d23b33; --bredde: min(100% - 2.5rem, 40rem, 72svh); }
+:root { --vegg: #26379a; --skygge: color-mix(in oklab, var(--vegg) 72%, var(--natt)); --mørkt: color-mix(in oklab, var(--vegg) 92%, white); --natt: #161f5c; --karm: #f3f5ff; --snø: #e8edfa; --dør: #d23b33; --bredde: min(100% - 2.5rem, 40rem, 72svh); }
 * { box-sizing: border-box; margin: 0; }
 html { background: var(--snø); -webkit-text-size-adjust: 100%; }
 body { font: 400 1.0625rem/1.5 "Schibsted Grotesk", system-ui, sans-serif; color: var(--natt); min-height: 100svh; display: flex; flex-direction: column; }
@@ -19,7 +19,7 @@ button { cursor: pointer; }
 main {
   flex: 1; display: grid; justify-items: center; align-content: space-between; gap: 1.75rem; padding-top: clamp(1.25rem, 4svh, 3rem);
   color: var(--karm);
-  background: var(--vegg) repeating-linear-gradient(to bottom, transparent 0 34px, #22328f 34px 36px);
+  background: var(--vegg) repeating-linear-gradient(to bottom, transparent 0 34px, color-mix(in oklab, var(--vegg) 84%, var(--natt)) 34px 36px);
 }
 header, .fasade, footer { width: var(--bredde); }
 h1 { font-size: clamp(2.8rem, 9vw, 4.2rem); font-weight: 700; letter-spacing: -.035em; line-height: 1; margin-bottom: .75rem; }
@@ -31,7 +31,7 @@ header p { max-width: 46ch; }
   aspect-ratio: 4 / 5; padding: 0; background: none; border-radius: 0;
   border: clamp(4px, 1vw, 8px) solid var(--karm); box-shadow: 0 5px 0 var(--skygge);
 }
-.glass { display: block; position: relative; width: 100%; height: 100%; overflow: hidden; container-type: size; --lys: #31429f; --tegn: #8293e6; background: var(--lys); transition: --lys .6s, --tegn .6s; }
+.glass { display: block; position: relative; width: 100%; height: 100%; overflow: hidden; container-type: size; --lys: var(--mørkt); --tegn: color-mix(in oklab, var(--vegg) 50%, white); background: var(--lys); transition: --lys .6s, --tegn .6s; }
 .løst .glass { --lys: var(--farge); --tegn: #1a2568; }
 .rom, .rom > * { position: absolute; inset: 0; }
 .rom { transform-style: preserve-3d; --d: 62cqh; }
@@ -54,6 +54,13 @@ header p { max-width: 46ch; }
 .åpen .blad { transform: rotateY(-108deg); }
 
 footer { margin: 0 auto; padding: 1.5rem 0 2rem; display: flex; flex-wrap: wrap; justify-content: space-between; gap: .5rem 2rem; }
+.gate { width: 100%; display: flex; flex-wrap: wrap; align-items: end; gap: .5rem 1rem; margin-bottom: 1rem; }
+.gate a { width: 3.5rem; text-align: center; font-weight: 700; text-decoration: none; border-bottom: 4px solid transparent; }
+.gate a[aria-current] { border-color: currentColor; }
+.gate svg { display: block; width: 100%; }
+.gate p { padding-bottom: 4px; }
+.rute { fill: #8293e6; }
+.ferdig .rute { fill: #ffc163; }
 a { color: inherit; text-underline-offset: .15em; }
 .lenke { background: none; border: 0; padding: .6rem 0; margin: -.6rem 0; text-decoration: underline; text-underline-offset: .15em; }
 

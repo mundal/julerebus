@@ -13,9 +13,13 @@ let hus;
 let status;
 let vinduer = [];
 let dør;
-const tom = h => ({ svar: Array(h.oppgaver.length).fill(null), ferdig: false, hint: {} });
+const tom = h => ({ svar: Array(h.oppgaver.length).fill(null), ferdig: false, hint: {}, tid: 0 });
 const hent = h => {
-  try { return { ...tom(h), ...JSON.parse(localStorage.getItem(h.lagring)) }; } catch { return tom(h); }
+  try {
+    const lagret = JSON.parse(localStorage.getItem(h.lagring));
+    // Fremgang fra før tidtakingen fantes har ingen tid
+    return { ...tom(h), ...lagret, tid: lagret ? lagret.tid ?? null : 0 };
+  } catch { return tom(h); }
 };
 const lagre = () => { try { localStorage.setItem(hus.lagring, JSON.stringify(status)); } catch {} };
 
@@ -30,13 +34,59 @@ const rolig = matchMedia('(prefers-reduced-motion: reduce)').matches;
 const bokstav = i => status.svar[i]?.[hus.oppgaver[i].hent - 1];
 const antallLøst = () => status.svar.filter(Boolean).length;
 
+// Tiden teller bare mens siden er synlig, fra første vindu åpnes til døra går opp
+let sist = null;
+function tell() {
+  const nå = performance.now();
+  if (sist !== null && status.tid !== null && !status.ferdig) status.tid += nå - sist;
+  sist = !status.ferdig && !document.hidden && status.startet ? nå : null;
+}
+document.addEventListener('visibilitychange', () => {
+  if (!status.startet) return;
+  tell();
+  lagre();
+});
+addEventListener('pagehide', () => { if (status.startet) { tell(); lagre(); } });
+
+function varighet(ms) {
+  const min = Math.round(ms / 60000);
+  if (min < 1) return 'under ett minutt';
+  const t = Math.floor(min / 60);
+  const m = min % 60;
+  return [t && `${t} ${t === 1 ? 'time' : 'timer'}`, m && `${m} ${m === 1 ? 'minutt' : 'minutter'}`].filter(Boolean).join(' og ');
+}
+function resultat() {
+  const hint = Object.values(status.hint).reduce((a, b) => a + b, 0);
+  return `${status.tid ? ` på ${varighet(status.tid)}` : ''} ${hint ? `med ${hint} hint` : 'uten hint'}`;
+}
+
+const del = $('#del');
+del.onclick = async () => {
+  const text = `Jeg løste Julerebus nr. ${hus.nr}${resultat()}. Klarer du det bedre?`;
+  const url = `https://jul.heimekontoret.no/#nr-${hus.nr}`;
+  if (navigator.share) {
+    try { await navigator.share({ text, url }); return; } catch (e) { if (e.name === 'AbortError') return; }
+  }
+  try {
+    await navigator.clipboard.writeText(`${text} ${url}`);
+    del.textContent = 'Kopiert';
+  } catch {
+    del.textContent = 'Kunne ikke kopiere';
+  }
+  setTimeout(() => { del.textContent = 'Del resultatet'; }, 2500);
+};
+
 // Huset
 const gran = `<svg class="gran" viewBox="0 0 100 130" aria-hidden="true"><path fill="#1a2568" d="M50 6 76 48H64l22 36H70l24 38H6l24-38H14l22-36H24z"/>
   <g><circle class="pynt" cx="50" cy="30" r="4"/><circle class="pynt" cx="40" cy="62" r="4"/><circle class="pynt" cx="62" cy="76" r="4"/><circle class="pynt" cx="34" cy="102" r="4"/></g></svg>`;
 
 function flyttInn() {
-  hus = gate.find(h => location.hash === `#nr-${h.nr}`) || gate.at(-1);
+  const neste = gate.find(h => location.hash === `#nr-${h.nr}`) || gate.at(-1);
+  if (status?.startet) { tell(); lagre(); }
+  hus = neste;
   status = hent(hus);
+  sist = null;
+  tell();
   document.documentElement.style.setProperty('--vegg', hus.vegg);
   $('meta[name=theme-color]').content = hus.vegg;
   $('h1').textContent = `Julerebus nr. ${hus.nr}`;
@@ -84,7 +134,8 @@ function vis() {
   dør.classList.toggle('åpen', status.ferdig);
   dør.setAttribute('aria-label', status.ferdig ? 'Døra er åpen' : 'Døra, skriv inn løsningsordet');
   $('#nullstill').hidden = !n;
-  if (status.ferdig) $('#status').textContent = 'Døra er åpen. God jul fra Heimekontoret!';
+  del.hidden = !status.ferdig;
+  if (status.ferdig) $('#status').textContent = `Døra er åpen! Du løste rebusen${resultat()}. God jul fra Heimekontoret!`;
   else if (n === hus.oppgaver.length) $('#status').textContent = 'Alle lysene er tent. Stokk om på bokstavene, og trykk på døra når du har ordet.';
   else if (n) $('#status').textContent = `${n} av ${hus.oppgaver.length} rebuser er løst. Bokstavene i vinduene blir ordet som åpner døra.`;
   else $('#status').textContent = 'Hvert vindu skjuler en rebus. Løs den, så tennes lyset og du får en bokstav. Bokstavene blir ordet som åpner døra.';
@@ -130,6 +181,11 @@ function åpne(i) {
     $('label').textContent = erDør ? `Stokk om på bokstavene (${n} bokstaver)` : `Hvilket ord er dette? (${n} bokstaver)`;
     visHint();
   }
+  if (!løst && !status.startet) {
+    status.startet = true;
+    tell();
+    lagre();
+  }
   boks.showModal();
   if (!løst && matchMedia('(hover: hover)').matches) felt.focus();
 }
@@ -145,6 +201,7 @@ skjema.onsubmit = async e => {
     felt.select();
     return;
   }
+  tell();
   if (i === 'dør') status.ferdig = true; else status.svar[i] = svar;
   lagre();
   boks.close();
@@ -167,6 +224,7 @@ const nullstill = $('#nullstill');
 nullstill.onclick = () => {
   if (nullstill.dataset.sikker) {
     status = tom(hus);
+    sist = null;
     lagre();
     delete nullstill.dataset.sikker;
     nullstill.textContent = 'Begynn på nytt';

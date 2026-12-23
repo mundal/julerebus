@@ -13,12 +13,17 @@ let hus;
 let status;
 let vinduer = [];
 let dør;
-const tom = h => ({ svar: Array(h.oppgaver.length).fill(null), ferdig: false, hint: {}, tid: 0, forsøk: 1, beste: null });
+const tom = h => ({ svar: Array(h.oppgaver.length).fill(null), ferdig: false, hint: {}, tid: 0, forsøk: 1, beste: null, historikk: [] });
+// Én linje per fullførte forsøk, så resultater kan hentes inn senere hvis det kommer en toppliste
+const runde = (s, når) => ({ forsøk: s.forsøk, tid: s.tid && Math.round(s.tid), hint: Object.values(s.hint).reduce((a, b) => a + b, 0), når });
 const hent = h => {
   try {
     const lagret = JSON.parse(localStorage.getItem(h.lagring));
     // Fremgang fra før tidtakingen fantes har ingen tid
-    return { ...tom(h), ...lagret, tid: lagret ? lagret.tid ?? null : 0 };
+    const s = { ...tom(h), ...lagret, tid: lagret ? lagret.tid ?? null : 0 };
+    // Fullført før historikken fantes: tidspunktet er ukjent
+    if (s.ferdig && !s.historikk.length) s.historikk = [runde(s, null)];
+    return s;
   } catch { return tom(h); }
 };
 const lagre = () => { try { localStorage.setItem(hus.lagring, JSON.stringify(status)); } catch {} };
@@ -255,7 +260,10 @@ skjema.onsubmit = async e => {
     return;
   }
   tell();
-  if (i === 'dør') status.ferdig = true; else status.svar[i] = felt.value.trim().toLocaleUpperCase('nb');
+  if (i === 'dør') {
+    status.ferdig = true;
+    status.historikk.push(runde(status, new Date().toISOString()));
+  } else status.svar[i] = felt.value.trim().toLocaleUpperCase('nb');
   lagre();
   boks.close();
   vis();
@@ -281,7 +289,7 @@ const nullstill = $('#nullstill');
 nullstill.onclick = () => {
   if (nullstill.dataset.sikker) {
     const beste = raskeste();
-    status = { ...tom(hus), forsøk: status.forsøk + 1, beste: beste === Infinity ? null : beste };
+    status = { ...tom(hus), forsøk: status.forsøk + 1, beste: beste === Infinity ? null : beste, historikk: status.historikk };
     sist = null;
     lagre();
     delete nullstill.dataset.sikker;

@@ -13,3 +13,8 @@ Svarene ligger bare som SHA-256-hash. Lag ny hash i nettleserkonsollen med `awai
 Hintene ligger i klartekst, siden alle kan få dem opp i spillet uansett.
 
 Øk `?v=` i `index.html` når du endrer CSS eller JavaScript, så ingen får en blanding av gamle og nye filer.
+
+### Pakkeoppgaver
+
+Et hus kan ha pakkeoppgaver i stedet for rebuser (se nr. 3). Formatet og alle typene ledetråder står i `pakker.js`.
+Sjekk i konsollen at hver oppgave har nøyaktig én løsning: `gate[2].oppgaver.map(o => pakkeløsninger(o).length)`

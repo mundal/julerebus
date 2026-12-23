@@ -100,3 +100,22 @@ dialog :focus-visible { outline-color: var(--vegg); }
 .tittel { gap: .35rem; }
 .tittel .bilde { font-size: clamp(2.6rem, 14vw, 3.6rem); }
 .tittel .regel { display: none; }
+
+/* Pakkeoppgaver */
+.pakker { display: grid; grid-auto-flow: column; grid-auto-columns: minmax(0, 1fr); align-items: end; margin: 1rem -1.25rem 1rem; padding: 1rem .4rem .5rem; background: linear-gradient(var(--vegg) calc(100% - 5.6rem), #8a5a2c 0); }
+.pakke { min-width: 0; display: grid; justify-items: center; gap: .3rem; padding: 0 2px; border: 0; background: none; color: #fff; }
+.pakke svg { display: block; width: 100%; max-width: 5.6rem; overflow: visible; }
+.farge { font-size: .8125rem; line-height: 1.2; }
+.lapp { width: 100%; height: 2.1rem; display: grid; place-items: center; background: rgb(22 31 92 / .4); font-weight: 700; font-size: clamp(.8125rem, 3.4vw, 1rem); white-space: nowrap; }
+.pakke.har .lapp { background: var(--karm); color: var(--natt); }
+.pakke.kan .lapp { box-shadow: inset 0 0 0 2px #ffc163; }
+.pakke.valgt .lapp { background: #ffc163; }
+.pakkelek :focus-visible { outline-color: #ffc163; }
+.navnelapper { display: flex; flex-wrap: wrap; gap: .5rem; min-height: 2.75rem; }
+.navnelapper button { min-height: 2.75rem; padding: 0 .9rem; border: 2px solid var(--natt); background: #fff; font-weight: 700; }
+.navnelapper button[aria-pressed=true] { background: var(--natt); color: #fff; }
+.tråder { list-style: none; padding: 0; margin: .75rem 0 1rem; }
+.tråder button { width: 100%; min-height: 2.75rem; padding: .45rem 0; border: 0; border-top: 1px solid rgb(22 31 92 / .25); background: none; text-align: left; line-height: 1.35; }
+.tråder li:first-child button { border-top: 0; }
+.tråder button[aria-pressed=true] { opacity: .5; text-decoration: line-through; }
+.pakkelek > .knapp { width: 100%; }

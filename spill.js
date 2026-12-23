@@ -13,7 +13,7 @@ let hus;
 let status;
 let vinduer = [];
 let dør;
-const tom = h => ({ svar: Array(h.oppgaver.length).fill(null), ferdig: false, hint: {}, tid: 0, forsøk: 1, beste: null, historikk: [] });
+const tom = h => ({ svar: Array(h.oppgaver.length).fill(null), ferdig: false, hint: {}, tid: 0, forsøk: 1, beste: null, historikk: [], plass: {} });
 // Én linje per fullførte forsøk, så resultater kan hentes inn senere hvis det kommer en toppliste
 const runde = (s, når) => ({ forsøk: s.forsøk, tid: s.tid && Math.round(s.tid), hint: Object.values(s.hint).reduce((a, b) => a + b, 0), når });
 const hent = h => {
@@ -190,7 +190,7 @@ function vis() {
   $('#visresultat').hidden = !status.ferdig;
   if (status.ferdig) $('#status').textContent = `Døra er åpen! Du løste rebusen${resultat()}.${status.beste ? ` Raskeste tid er ${varighet(raskeste())}.` : ''} God jul fra Heimekontoret!`;
   else if (n === hus.oppgaver.length) $('#status').textContent = 'Alle lysene er tent. Stokk om på bokstavene, og trykk på døra når du har ordet.';
-  else if (n) $('#status').textContent = `${n} av ${hus.oppgaver.length} rebuser er løst. Bokstavene i vinduene blir ordet som åpner døra.`;
+  else if (n) $('#status').textContent = `${n} av ${hus.oppgaver.length} vinduer er løst. Bokstavene i vinduene blir ordet som åpner døra.`;
   else $('#status').textContent = hus.regler || 'Hvert vindu skjuler en rebus. Løs den, så tennes lyset og du får en bokstav. Bokstavene blir ordet som åpner døra.';
   if (status.ferdig) {
     snø();
@@ -208,11 +208,16 @@ const tegnBit = b => b.tekst
   ? `<div class="bit"><span class="bilde">${b.tekst}</span></div>`
   : `<div class="bit"><span class="bilde${b.flere ? ' flere' : ''}">${b.bilde}</span><span class="regel">${b.regel || ''}</span></div>`;
 
+// Pakkeoppgavene regner ut hintene selv, og et hint setter også navnet på riktig pakke
+const erPakker = i => i !== 'dør' && !!hus.oppgaver[i].folk;
+let spill = null;
+const hintTil = i => i === 'dør' ? hus.løsning.hint : erPakker(i) ? pakkehint(hus.oppgaver[i]).map(h => h.tekst) : hus.oppgaver[i].hint;
+
 function visHint() {
   const sett = status.hint[aktiv] || 0;
-  const hint = (aktiv === 'dør' ? hus.løsning : hus.oppgaver[aktiv]).hint;
+  const hint = hintTil(aktiv);
   const linjer = hint.slice(0, sett);
-  if (feil) linjer.unshift('Ikke riktig. Prøv igjen.');
+  if (feil) linjer.unshift(erPakker(aktiv) ? 'Noen fikk feil pakke. Se på ledetrådene en gang til.' : 'Ikke riktig. Prøv igjen.');
   melding.textContent = linjer.join('\n');
   hintknapp.hidden = sett >= hint.length;
   hintknapp.textContent = sett ? 'Vis et hint til' : 'Vis et hint';
@@ -225,13 +230,17 @@ function åpne(i) {
   const erDør = i === 'dør';
   const løst = erDør ? status.ferdig : status.svar[i];
   $('#tittel').textContent = erDør ? (løst ? 'God jul!' : 'Løsningsordet') : `Vindu ${i + 1}${hus.oppgaver[i].type ? `: ${hus.oppgaver[i].type}` : ''}`;
-  $('.biter').innerHTML = erDør
+  const pakker = erPakker(i);
+  $('.biter').hidden = pakker;
+  $('.pakkelek').hidden = !pakker;
+  if (pakker) visPakker(i, !!løst);
+  else $('.biter').innerHTML = erDør
     ? hus.oppgaver.map((_, j) => `<span class="brikke bit">${bokstav(j) || '?'}</span>`).join('')
     : hus.oppgaver[i].biter.map(tegnBit).join(hus.oppgaver[i].ord ? '' : '<span class="pluss">+</span>');
   $('.biter').classList.toggle('tittel', !erDør && !!hus.oppgaver[i].ord);
-  skjema.hidden = !!løst;
+  skjema.hidden = !!løst || pakker;
   if (løst) {
-    melding.textContent = erDør ? 'Du løste alle rebusene og fant ordet.' : `${løst} ga deg bokstaven ${bokstav(i)}.`;
+    melding.textContent = erDør ? 'Du løste alle vinduene og fant ordet.' : pakker ? `${status.svar[i]} fikk stjernepakken og ga deg bokstaven ${bokstav(i)}.` : `${løst} ga deg bokstaven ${bokstav(i)}.`;
     hintknapp.hidden = true;
   } else {
     const { antall, ord } = erDør ? hus.løsning : hus.oppgaver[i];
@@ -245,7 +254,29 @@ function åpne(i) {
     lagre();
   }
   boks.showModal();
-  if (!løst && matchMedia('(hover: hover)').matches) felt.focus();
+  if (!løst && !pakker && matchMedia('(hover: hover)').matches) felt.focus();
+}
+
+function visPakker(i, låst) {
+  const o = hus.oppgaver[i];
+  const plass = låst ? pakkeløsninger(o)[0] : status.plass[i] ??= o.pakker.map(() => null);
+  spill = pakkespill($('.pakkelek'), o, plass, {
+    låst,
+    endret() { feil = false; visHint(); lagre(); },
+    løst: navn => riktig(i, navn),
+    feil() { feil = true; visHint(); },
+  });
+}
+
+function riktig(i, svar) {
+  tell();
+  if (i === 'dør') {
+    status.ferdig = true;
+    status.historikk.push(runde(status, new Date().toISOString()));
+  } else status.svar[i] = svar;
+  lagre();
+  boks.close();
+  vis();
 }
 
 skjema.onsubmit = async e => {
@@ -253,24 +284,21 @@ skjema.onsubmit = async e => {
   const svar = rens(felt.value);
   if (!svar) return;
   const i = aktiv;
-  if (![hus.fasit[i === 'dør' ? hus.oppgaver.length : i]].flat().includes(await hash(svar))) {
+  if (![i === 'dør' ? hus.fasit.at(-1) : hus.fasit[i]].flat().includes(await hash(svar))) {
     feil = true;
     visHint();
     felt.select();
     return;
   }
-  tell();
-  if (i === 'dør') {
-    status.ferdig = true;
-    status.historikk.push(runde(status, new Date().toISOString()));
-  } else status.svar[i] = felt.value.trim().toLocaleUpperCase('nb');
-  lagre();
-  boks.close();
-  vis();
+  riktig(i, felt.value.trim().toLocaleUpperCase('nb'));
 };
 hintknapp.onclick = () => {
   status.hint[aktiv] = (status.hint[aktiv] || 0) + 1;
   feil = false;
+  if (erPakker(aktiv)) {
+    const { navn, plass } = pakkehint(hus.oppgaver[aktiv])[status.hint[aktiv] - 1];
+    spill.plasser(navn, plass);
+  }
   lagre();
   visHint();
 };

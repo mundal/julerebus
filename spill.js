@@ -13,7 +13,7 @@ let hus;
 let status;
 let vinduer = [];
 let dør;
-const tom = h => ({ svar: Array(h.oppgaver.length).fill(null), ferdig: false, hint: {}, tid: 0, forsøk: 1, beste: null, historikk: [], plass: {} });
+const tom = h => ({ svar: Array(h.oppgaver.length).fill(null), ferdig: false, hint: {}, tid: 0, forsøk: 1, beste: null, historikk: [], plass: {}, treff: {} });
 // Én linje per fullførte forsøk, så resultater kan hentes inn senere hvis det kommer en toppliste
 const runde = (s, når) => ({ forsøk: s.forsøk, tid: s.tid && Math.round(s.tid), hint: Object.values(s.hint).reduce((a, b) => a + b, 0), når });
 const hent = h => {
@@ -36,7 +36,8 @@ const felt = $('#svar');
 const melding = $('.melding');
 const hintknapp = $('.hint');
 const rolig = matchMedia('(prefers-reduced-motion: reduce)').matches;
-const bokstav = i => status.svar[i] && rens(status.svar[i])[hus.oppgaver[i].hent - 1];
+// Ulike skrivemåter kan ha bokstaven på ulik plass, så `treff` husker hvilken som ble brukt
+const bokstav = i => status.svar[i] && rens(status.svar[i])[[hus.oppgaver[i].hent].flat()[status.treff[i] || 0] - 1];
 const antallLøst = () => status.svar.filter(Boolean).length;
 
 // Tiden teller bare mens siden er synlig, fra første vindu åpnes til døra går opp
@@ -284,12 +285,14 @@ skjema.onsubmit = async e => {
   const svar = rens(felt.value);
   if (!svar) return;
   const i = aktiv;
-  if (![i === 'dør' ? hus.fasit.at(-1) : hus.fasit[i]].flat().includes(await hash(svar))) {
+  const treff = [i === 'dør' ? hus.fasit.at(-1) : hus.fasit[i]].flat().indexOf(await hash(svar));
+  if (treff < 0) {
     feil = true;
     visHint();
     felt.select();
     return;
   }
+  if (i !== 'dør' && Array.isArray(hus.oppgaver[i].hent)) status.treff[i] = treff;
   riktig(i, felt.value.trim().toLocaleUpperCase('nb'));
 };
 hintknapp.onclick = () => {

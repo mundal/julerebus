@@ -9,6 +9,9 @@
 // dør       fargen på døra (valgfri)
 // regler, spørsmål   egne tekster for huset (valgfrie)
 // type, ord          sjanger og ordlengder, for oppgaver der svaret er en tittel (valgfrie)
+// gir       bokstaven vinduet gir, uansett skrivemåte (i stedet for `hent`)
+// tekster   egne statuslinjer for huset (valgfrie)
+// mistenkte, spor    krim: folk med synlige egenskaper, og ett spor per vindu. Døra tar et navn (se nr. 6)
 // fasit     hash av svarene i rekkefølge, med løsningsordet til slutt: await hash('SVARET')
 
 const hjul = `<svg viewBox="0 0 60 60" aria-label="Bilde"><circle cx="30" cy="30" r="25" fill="#f3f5ff" stroke="#161f5c" stroke-width="8"/><g stroke="#161f5c" stroke-width="3"><path d="M30 8v44M8 30h44M14.500 14.500l31 31M45.500 14.500l-31 31"/></g><circle cx="30" cy="30" r="5.500" fill="#d23b33"/></svg>`;
@@ -270,6 +273,49 @@ const gate = [
       '4240f9e8bb99bb179a8bac6038580c5304770d78fe1224ea9767d0f5f1a7350a',
       '878188b06e7b62a189e85871e73ff995000db9c4c657b6bd3995cd4c70657726',
       'f860d8f2b1bc951eb98053c9a1e2fae36354546b550cfe10e2cd6e7b17d88f28',
+    ],
+  },
+  {
+    nr: 6,
+    lagring: 'julerebus-2026-krim',
+    vegg: '#7a2348',
+    dør: '#26379a',
+    regler: 'Noen har spist marsipangrisen! Hvert vindu skjuler et spor. Løs rebusene, stryk ut de som ikke passer, og trykk på døra når du vet hvem det var. Jo færre spor du trenger, jo bedre.',
+    tekster: { underveis: 'spor er funnet. Trykk på døra for å se de mistenkte. Du kan anklage når du tør.', alle: 'Alle sporene er funnet. Trykk på døra og pek ut tyven.', ferdig: 'Saken er løst!', tyv: 'Marsipanen satt fortsatt i munnviken.' },
+    mistenkte: [
+      { navn: 'Arne', hår: '#8a8f98', genser: '#2f6fb0', briller: true, lue: true, ørering: true, skjegg: true, fregner: true },
+      { navn: 'Berit', hår: '#e0b050', genser: '#7a3f9a', langt: true, lue: true, ørering: true, fregner: true, striper: true },
+      { navn: 'Dag', hår: '#3a2718', genser: '#b5542a', hud: '#c98d5e', briller: true, skjerf: true, fregner: true, striper: true },
+      { navn: 'Eva', hår: '#a8431f', genser: '#1f7a6a', langt: true, briller: true, ørering: true, sløyfe: true, fregner: true, striper: true },
+      { navn: 'Geir', hår: '#5a3a20', genser: '#33407f', briller: true, lue: true, ørering: true, striper: true },
+      { navn: 'Hanne', hår: '#2a1c14', genser: '#c2417a', langt: true, hud: '#e0a878', briller: true, lue: true, ørering: true, fregner: true },
+      { navn: 'Turid', hår: '#8a8f98', genser: '#2f7d45', langt: true, briller: true, lue: true, ørering: true, fregner: true, striper: true },
+      { navn: 'Ivar', hår: '#b5652a', genser: '#7d2f35', lue: true, skjegg: true, striper: true },
+      { navn: 'Kari', hår: '#e0b050', genser: '#2f6fb0', langt: true, briller: true, skjerf: true, lue: true, ørering: true, striper: true },
+      { navn: 'Leif', hår: '#3a2718', genser: '#9a6a1f', hud: '#c98d5e', lue: true, ørering: true, skjegg: true, sløyfe: true, fregner: true, striper: true },
+      { navn: 'Mona', hår: '#2a1c14', genser: '#c2417a', langt: true, briller: true, skjerf: true, ørering: true, fregner: true, striper: true },
+      { navn: 'Odd', hår: '#d9b46a', genser: '#4a4f8a', briller: true, lue: true, skjegg: true, fregner: true, striper: true },
+    ],
+    oppgaver: [
+      { biter: [{ tekst: 'B' }, { bilde: '🏇' }, { tekst: 'L' }, { bilde: '😂' }], antall: 7, gir: '👓', spor: 'Tyven hadde briller.', hint: ['Mange trenger dem for å lese.', 'B + RI + L + LER'] },
+      { biter: [{ bilde: '🥄' }, { tekst: 'RF' }], antall: 6, gir: '🧣', spor: 'Tyven hadde ikke skjerf.', hint: ['God å ha rundt halsen i kulda.', 'SKJE + RF'] },
+      { biter: [{ bilde: '🪰', regel: '− F' }], antall: 3, gir: '🧢', spor: 'Tyven hadde lue.', hint: ['Den holder ørene varme.', 'FLUE uten F'] },
+      { biter: [{ bilde: '👂' }, { bilde: '💍' }], antall: 7, gir: '💍', spor: 'Tyven hadde øreringer.', hint: ['Et smykke. Mange har to like.', 'ØRE + RING'] },
+      { biter: [{ tekst: 'SKJ' }, { bilde: '🥚' }], antall: 6, gir: '🧔', spor: 'Tyven hadde ikke skjegg.', hint: ['Julenissen har et langt og hvitt.', 'SKJ + EGG'] },
+      { biter: [{ tekst: 'SL' }, { bilde: '🏝️' }, { bilde: '🧚' }], antall: 6, gir: '🎀', spor: 'Tyven hadde ikke sløyfe.', hint: ['Den sitter på gaven, eller i halsen på en pen skjorte.', 'SL + ØY + FE'] },
+      { biter: [{ tekst: 'F' }, { bilde: '🌧️' }], antall: 7, gir: '🙂', spor: 'Tyven hadde fregner.', hint: ['Små prikker i ansiktet, særlig om sommeren.', 'F + REGNER'] },
+      { biter: [{ bilde: '🧬' }, { bilde: '👀' }], antall: 6, gir: '👕', spor: 'Tyven hadde stripete genser.', hint: ['Marius er en kjent en.', 'GEN + SER'] },
+    ],
+    fasit: [
+      '179ca1c7d9dea73290816d304e8b34a67c68a2c09cc7b5cbf876a4abb28109d7',
+      '643903d8bd71ca5b3852d67bbf12858f61cd5f4e48205d6071b4adae3ab634d2',
+      'd31c1aa2929bb0be005757605d44ed946aa991fbb39149df953f63d295511b0c',
+      'a053090d394f7596ca475d3a243349ca68213a33759102a8f075b5a0147336d0',
+      '7d23895eb4b54c391315c907ea6c738a4e6d2fadf429759493f2f79b1d8d3be8',
+      'd2ad910ef2a63322da124ee643ba94e06e3cc6f5275c7f584f81426c88c17d70',
+      '1feda0ebdd628ed11a16f47b72ff072e2366a7e5218412e70bfa6c2a069f8f63',
+      '526407c6267285ab438af176542c9a3d32602f4f1bc6d06008c49915b259e64c',
+      'e9d2e6405c5f3516991b28b3f73a5895ee7d1a0965f5b1db5334244d3ad89f9e',
     ],
   },
 ];

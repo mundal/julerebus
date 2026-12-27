@@ -9,11 +9,12 @@
   <meta property="og:title" content="Julerebus fra Heimekontoret">
   <meta property="og:description" content="Løs rebusene, tenn lysene i huset og finn ordet som åpner døra.">
   <link rel="icon" href="favicon.svg" type="image/svg+xml">
-  <link rel="stylesheet" href="style.css?v=12">
-  <script src="rebuser.js?v=12" defer></script>
-  <script src="pakker.js?v=12" defer></script>
-  <script src="bilde.js?v=12" defer></script>
-  <script src="spill.js?v=12" defer></script>
+  <link rel="stylesheet" href="style.css?v=13">
+  <script src="rebuser.js?v=13" defer></script>
+  <script src="pakker.js?v=13" defer></script>
+  <script src="lek.js?v=13" defer></script>
+  <script src="bilde.js?v=13" defer></script>
+  <script src="spill.js?v=13" defer></script>
 </head>
 <body>
   <canvas id="snøfall" aria-hidden="true"></canvas>
@@ -21,6 +22,7 @@
     <header>
       <h1>Julerebus</h1>
       <p id="status"></p>
+      <p id="klokke" role="timer" hidden></p>
       <button id="visresultat" class="knapp" hidden>Vis resultatet</button>
     </header>
     <div class="fasade"></div>
@@ -37,6 +39,7 @@
     <h2 id="tittel"></h2>
     <div class="biter"></div>
     <div class="pakkelek" hidden></div>
+    <div class="ekstra"></div>
     <form>
       <label for="svar"></label>
       <input id="svar" autocomplete="off" autocapitalize="characters" autocorrect="off" spellcheck="false" enterkeyhint="done">

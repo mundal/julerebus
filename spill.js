@@ -1,7 +1,7 @@
 // Selve spillet. Oppgavene ligger i rebuser.js.
 const farger = ['#ffc163', '#ff9f7a', '#ffe2a0', '#f7a8c4', '#ffe2a0', '#ffb04d', '#f7a8c4', '#ffd488'];
 
-const rens = s => s.toLocaleUpperCase('nb').normalize('NFC').replace(/[^A-ZÆØÅ]/g, '');
+const rens = s => s.toLocaleUpperCase('nb').normalize('NFC').replace(/[^A-ZÆØÅ0-9]/g, '');
 async function hash(s) {
   const data = new TextEncoder().encode('heimekontoret-2026:' + rens(s));
   const sum = await crypto.subtle.digest('SHA-256', data);
@@ -13,9 +13,9 @@ let hus;
 let status;
 let vinduer = [];
 let dør;
-const tom = h => ({ svar: Array(h.oppgaver.length).fill(null), ferdig: false, hint: {}, tid: 0, forsøk: 1, beste: null, historikk: [], plass: {}, treff: {} });
+const tom = h => ({ svar: Array(h.oppgaver.length).fill(null), ferdig: false, hint: {}, tid: 0, forsøk: 1, beste: null, historikk: [], plass: {}, treff: {}, strøket: [], anklager: 0 });
 // Én linje per fullførte forsøk, så resultater kan hentes inn senere hvis det kommer en toppliste
-const runde = (s, når) => ({ forsøk: s.forsøk, tid: s.tid && Math.round(s.tid), hint: Object.values(s.hint).reduce((a, b) => a + b, 0), når });
+const runde = (s, når) => ({ forsøk: s.forsøk, tid: s.tid && Math.round(s.tid), hint: Object.values(s.hint).reduce((a, b) => a + b, 0), ...(s.anklager && { anklager: s.anklager }), når });
 const hent = h => {
   try {
     const lagret = JSON.parse(localStorage.getItem(h.lagring));
@@ -37,7 +37,8 @@ const melding = $('.melding');
 const hintknapp = $('.hint');
 const rolig = matchMedia('(prefers-reduced-motion: reduce)').matches;
 // Ulike skrivemåter kan ha bokstaven på ulik plass, så `treff` husker hvilken som ble brukt
-const bokstav = i => status.svar[i] && rens(status.svar[i])[[hus.oppgaver[i].hent].flat()[status.treff[i] || 0] - 1];
+// `gir` er bokstaven (eller tegnet) når alle svar gir det samme
+const bokstav = i => status.svar[i] && (hus.oppgaver[i].gir || rens(status.svar[i])[[hus.oppgaver[i].hent].flat()[status.treff[i] || 0] - 1]);
 const antallLøst = () => status.svar.filter(Boolean).length;
 
 // Tiden teller bare mens siden er synlig, fra første vindu åpnes til døra går opp
@@ -54,6 +55,16 @@ document.addEventListener('visibilitychange', () => {
 });
 addEventListener('pagehide', () => { if (status.startet) { tell(); lagre(); } });
 
+// Noen hus har en synlig klokke
+setInterval(() => {
+  const k = $('#klokke');
+  k.hidden = !hus.klokke || status.ferdig || !status.startet;
+  if (k.hidden) return;
+  tell();
+  const sek = Math.floor(status.tid / 1000);
+  k.textContent = `${Math.floor(sek / 60)}:${String(sek % 60).padStart(2, '0')}`;
+}, 500);
+
 function varighet(ms) {
   const sek = Math.max(1, Math.round(ms / 1000));
   const del = (n, en, flere) => n ? `${n} ${n === 1 ? en : flere}` : '';
@@ -63,11 +74,21 @@ function varighet(ms) {
   return deler.filter(Boolean).join(' og ');
 }
 const antallHint = () => Object.values(status.hint).reduce((a, b) => a + b, 0);
-function resultat() {
+// Tett på: fem poeng per motiv, ett mindre for hvert steg ut
+const poeng = i => status.svar[i] ? 5 - Math.min(status.hint[i] || 0, 4) : 0;
+const sumPoeng = () => hus.oppgaver.reduce((a, _, i) => a + poeng(i), 0);
+function innsats() {
   const hint = antallHint();
+  const medHint = hint ? `${hint} hint` : '';
+  if (hus.mistenkte) return [`${antallLøst()} av ${hus.oppgaver.length} spor`, medHint, status.anklager && `${status.anklager} ${status.anklager === 1 ? 'feil anklage' : 'feil anklager'}`].filter(Boolean).join(', ').replace(/, ([^,]*)$/, ' og $1');
+  if (hus.oppgaver[0].motiv) return `${sumPoeng()} av ${hus.oppgaver.length * 5} poeng`;
+  return medHint;
+}
+function resultat() {
+  const hint = innsats();
   const tid = status.tid ? ` på ${varighet(status.tid)}` : '';
   const forsøk = status.forsøk > 1 ? ` på ${status.forsøk}. forsøk` : '';
-  return `${tid} ${hint ? `med ${hint} hint` : 'uten hint'}${forsøk && tid ? ',' : ''}${forsøk}`;
+  return `${tid} ${hint ? `med ${hint}` : 'uten hint'}${forsøk && tid ? ',' : ''}${forsøk}`;
 }
 // Raskeste fullførte tid overlever «Begynn på nytt», og det gjør antall forsøk også
 function raskeste() {
@@ -86,15 +107,19 @@ async function klargjørBilde() {
   bilde = null;
   del.disabled = true;
   $('#bilde').removeAttribute('src');
-  const sum = antallHint();
+  const sum = innsats();
   const data = await lagBilde({
     nr: hus.nr,
     vegg: hus.vegg,
     dør: hus.dør || '#d23b33',
     farger,
-    hint: hus.oppgaver.map((_, i) => status.hint[i] || 0),
+    merker: hus.oppgaver.map((o, i) => {
+      if (!status.svar[i]) return null;
+      if (o.motiv) return `${poeng(i)} p`;
+      return status.hint[i] ? `${status.hint[i]} hint` : '';
+    }),
     tid: status.tid ? varighet(status.tid) : 'Løst!',
-    detaljer: `${sum ? `${sum} hint` : 'Uten hint'}, ${status.forsøk > 1 ? `${status.forsøk}. forsøk` : 'første forsøk'}`,
+    detaljer: `${sum || 'Uten hint'}, ${status.forsøk > 1 ? `${status.forsøk}. forsøk` : 'første forsøk'}`,
   });
   if (!data || dette !== hus || !status.ferdig) return;
   bilde = new File([data], `julerebus-nr-${hus.nr}.png`, { type: 'image/png' });
@@ -139,6 +164,7 @@ function flyttInn() {
   hus = neste;
   status = hent(hus);
   sist = null;
+  valgt = null;
   tell();
   document.documentElement.style.setProperty('--vegg', hus.vegg);
   document.documentElement.style.setProperty('--dør', hus.dør || '#d23b33');
@@ -182,16 +208,19 @@ function vis() {
     const b = bokstav(i);
     v.classList.toggle('løst', !!b);
     v.querySelector('.ting span').textContent = b || i + 1;
-    v.setAttribute('aria-label', b ? `Vindu ${i + 1}, løst. Bokstaven er ${b}` : `Vindu ${i + 1}, ikke løst`);
+    v.classList.toggle('bildetegn', !!b && !!hus.mistenkte);
+    const stengt = !b && låst(i);
+    v.classList.toggle('stengt', stengt);
+    v.setAttribute('aria-label', b ? `Vindu ${i + 1}, løst${hus.mistenkte ? '' : `. Bokstaven er ${b}`}` : `Vindu ${i + 1}, ${stengt ? 'stengt' : 'ikke løst'}`);
   });
   document.querySelectorAll('.pynt').forEach((p, i) => p.classList.toggle('på', i < n));
   dør.classList.toggle('åpen', status.ferdig);
-  dør.setAttribute('aria-label', status.ferdig ? 'Døra er åpen' : 'Døra, skriv inn løsningsordet');
+  dør.setAttribute('aria-label', status.ferdig ? 'Døra er åpen' : hus.mistenkte ? 'Døra, pek ut tyven' : 'Døra, skriv inn løsningsordet');
   $('#nullstill').hidden = !n;
   $('#visresultat').hidden = !status.ferdig;
-  if (status.ferdig) $('#status').textContent = `Døra er åpen! Du løste rebusen${resultat()}.${status.beste ? ` Raskeste tid er ${varighet(raskeste())}.` : ''} God jul fra Heimekontoret!`;
-  else if (n === hus.oppgaver.length) $('#status').textContent = 'Alle lysene er tent. Stokk om på bokstavene, og trykk på døra når du har ordet.';
-  else if (n) $('#status').textContent = `${n} av ${hus.oppgaver.length} vinduer er løst. Bokstavene i vinduene blir ordet som åpner døra.`;
+  if (status.ferdig) $('#status').textContent = `${hus.tekster?.ferdig || 'Døra er åpen!'}${status.tyv ? ` Det var ${status.tyv}.` : ''} Du løste rebusen${resultat()}.${status.beste ? ` Raskeste tid er ${varighet(raskeste())}.` : ''} God jul fra Heimekontoret!`;
+  else if (n === hus.oppgaver.length) $('#status').textContent = hus.tekster?.alle || 'Alle lysene er tent. Stokk om på bokstavene, og trykk på døra når du har ordet.';
+  else if (n) $('#status').textContent = `${n} av ${hus.oppgaver.length} ${hus.tekster?.underveis || 'vinduer er løst. Bokstavene i vinduene blir ordet som åpner døra.'}`;
   else $('#status').textContent = hus.regler || 'Hvert vindu skjuler en rebus. Løs den, så tennes lyset og du får en bokstav. Bokstavene blir ordet som åpner døra.';
   if (status.ferdig) {
     snø();
@@ -204,6 +233,7 @@ function vis() {
 // Dialogen
 let aktiv = null;
 let feil = false;
+let zoomet = false;
 
 const tegnBit = b => b.tekst
   ? `<div class="bit"><span class="bilde">${b.tekst}</span></div>`
@@ -212,16 +242,18 @@ const tegnBit = b => b.tekst
 // Pakkeoppgavene regner ut hintene selv, og et hint setter også navnet på riktig pakke
 const erPakker = i => i !== 'dør' && !!hus.oppgaver[i].folk;
 let spill = null;
-const hintTil = i => i === 'dør' ? hus.løsning.hint : erPakker(i) ? pakkehint(hus.oppgaver[i]).map(h => h.tekst) : hus.oppgaver[i].hint;
+const låst = i => (hus.oppgaver[i].krever || []).some(k => !status.svar[k - 1]);
+const erMotiv = i => i !== 'dør' && !!hus.oppgaver[i].motiv;
+const hintTil = i => i === 'dør' ? hus.løsning?.hint || [] : erMotiv(i) ? ['', '', '', '', ...hus.oppgaver[i].hint] : erPakker(i) ? pakkehint(hus.oppgaver[i]).map(h => h.tekst) : hus.oppgaver[i].hint;
 
 function visHint() {
   const sett = status.hint[aktiv] || 0;
   const hint = hintTil(aktiv);
-  const linjer = hint.slice(0, sett);
-  if (feil) linjer.unshift(erPakker(aktiv) ? 'Noen fikk feil pakke. Se på ledetrådene en gang til.' : 'Ikke riktig. Prøv igjen.');
+  const linjer = hint.slice(0, sett).filter(Boolean);
+  if (feil) linjer.unshift(erPakker(aktiv) ? 'Noen fikk feil pakke. Se på ledetrådene en gang til.' : erMotiv(aktiv) && zoomet ? 'Ikke riktig. Bildet zoomer ut ett hakk.' : 'Ikke riktig. Prøv igjen.');
   melding.textContent = linjer.join('\n');
   hintknapp.hidden = sett >= hint.length;
-  hintknapp.textContent = sett ? 'Vis et hint til' : 'Vis et hint';
+  hintknapp.textContent = erMotiv(aktiv) && sett < 4 ? 'Zoom ut (ett poeng mindre)' : linjer.length > (feil ? 1 : 0) ? 'Vis et hint til' : 'Vis et hint';
 }
 
 function åpne(i) {
@@ -230,32 +262,51 @@ function åpne(i) {
   felt.value = '';
   const erDør = i === 'dør';
   const løst = erDør ? status.ferdig : status.svar[i];
-  $('#tittel').textContent = erDør ? (løst ? 'God jul!' : 'Løsningsordet') : `Vindu ${i + 1}${hus.oppgaver[i].type ? `: ${hus.oppgaver[i].type}` : ''}`;
+  $('#tittel').textContent = erDør ? (løst ? 'God jul!' : hus.mistenkte ? 'Hvem var det?' : 'Løsningsordet') : `Vindu ${i + 1}${hus.oppgaver[i].type ? `: ${hus.oppgaver[i].type}` : ''}`;
   const pakker = erPakker(i);
-  $('.biter').hidden = pakker;
+  const o = erDør ? {} : hus.oppgaver[i];
+  const krim = erDør && !!hus.mistenkte;
+  const stengt = !erDør && !løst && låst(i);
+  $('.ekstra').innerHTML = '';
+  $('.biter').hidden = pakker || krim || stengt || !!o.motiv || !!o.scene;
   $('.pakkelek').hidden = !pakker;
+  if (krim) visMistenkte();
+  else if (stengt) $('.ekstra').innerHTML = `<p class="fortelling">${o.stengt}</p>`;
+  else if (o.motiv) {
+    $('.ekstra').innerHTML = `<svg class="motiv" role="img" aria-label="Et motiv sett tett på">${motiver[o.motiv].svg}</svg>`;
+    zoom($('.motiv'), o.motiv, Math.min(status.hint[i] || 0, 4), true);
+    if (løst) zoom($('.motiv'), o.motiv, 4, rolig);
+  } else if (o.scene) {
+    const funn = hus.oppgaver.map((p, j) => o.krever?.includes(j + 1) && p.funn ? `<li>${p.funn}</li>` : '').join('');
+    $('.ekstra').innerHTML = `<p class="fortelling">${o.fortelling}</p>${scener[o.scene]()}${funn && !løst ? `<div class="funn"><h3>Dette har du funnet</h3><ul>${funn}</ul></div>` : ''}`;
+  }
   if (pakker) visPakker(i, !!løst);
   else $('.biter').innerHTML = erDør
     ? hus.oppgaver.map((_, j) => `<span class="brikke bit">${bokstav(j) || '?'}</span>`).join('')
-    : hus.oppgaver[i].biter.map(tegnBit).join(hus.oppgaver[i].ord ? '' : '<span class="pluss">+</span>');
+    : (hus.oppgaver[i].biter || []).map(tegnBit).join(hus.oppgaver[i].ord ? '' : '<span class="pluss">+</span>');
   $('.biter').classList.toggle('tittel', !erDør && !!hus.oppgaver[i].ord);
-  skjema.hidden = !!løst || pakker;
-  if (løst) {
-    melding.textContent = erDør ? 'Du løste alle vinduene og fant ordet.' : pakker ? `${status.svar[i]} fikk stjernepakken og ga deg bokstaven ${bokstav(i)}.` : `${løst} ga deg bokstaven ${bokstav(i)}.`;
+  skjema.hidden = !!løst || pakker || krim || stengt;
+  felt.inputMode = /siffer\)/.test(o.spørsmål) ? 'numeric' : 'text';
+  if (krim || stengt) {
+    melding.textContent = krim && løst ? `Det var ${status.tyv}! ${hus.tekster.tyv}` : '';
+    hintknapp.hidden = true;
+  } else if (løst) {
+    melding.textContent = o.spor ? `${løst}. ${o.spor}` : o.funn ? `Riktig! Du fant dette: ${o.funn}\nDu fikk også bokstaven ${bokstav(i)}.` : o.motiv ? `Riktig! ${poeng(i)} poeng og bokstaven ${bokstav(i)}.` : erDør ? 'Du løste alle vinduene og fant ordet.' : pakker ? `${status.svar[i]} fikk stjernepakken og ga deg bokstaven ${bokstav(i)}.` : `${løst} ga deg bokstaven ${bokstav(i)}.`;
     hintknapp.hidden = true;
   } else {
     const { antall, ord } = erDør ? hus.løsning : hus.oppgaver[i];
     const n = ord ? `${ord.join(' + ')}` : antall;
-    $('label').textContent = erDør ? `Stokk om på bokstavene (${n} bokstaver)` : `${hus.spørsmål || 'Hvilket ord er dette?'} (${n} bokstaver)`;
+    $('label').textContent = erDør ? `Stokk om på bokstavene (${n} bokstaver)` : o.spørsmål || `${hus.spørsmål || 'Hvilket ord er dette?'} (${n} bokstaver)`;
     visHint();
   }
-  if (!løst && !status.startet) {
+  if (!løst && !stengt && !status.startet) {
     status.startet = true;
     tell();
     lagre();
   }
-  boks.showModal();
-  if (!løst && !pakker && matchMedia('(hover: hover)').matches) felt.focus();
+  if (!boks.open) boks.showModal();
+  boks.scrollTop = 0;
+  if (!skjema.hidden && matchMedia('(hover: hover)').matches) felt.focus();
 }
 
 function visPakker(i, låst) {
@@ -269,6 +320,39 @@ function visPakker(i, låst) {
   });
 }
 
+// Krimgåten: man kan stryke ut folk underveis, og anklage når man tør
+let valgt = null;
+function visMistenkte() {
+  const slutt = status.ferdig;
+  const spor = hus.oppgaver.map((o, i) => status.svar[i] ? `<li>${o.spor.slice(12, -1)}</li>` : '').join('');
+  $('.ekstra').innerHTML = `${spor ? `<p class="fortelling">Tyven hadde:</p><ul class="spor">${spor}</ul>` : '<p class="fortelling">Du har ingen spor ennå. Løs vinduene for å finne dem.</p>'}
+    <div class="mistenkte">${hus.mistenkte.map(p => `<button data-navn="${p.navn}" aria-pressed="${valgt === p.navn}" class="${(slutt ? p.navn !== status.tyv : status.strøket.includes(p.navn)) ? 'strøket' : ''}" ${slutt ? 'disabled' : ''}>${ansikt(p)}<span>${p.navn}</span></button>`).join('')}</div>
+    ${slutt ? '' : `<div class="valg"><button class="knapp stryk" ${valgt ? '' : 'disabled'}>${status.strøket.includes(valgt) ? 'Ta med igjen' : 'Stryk ut'}</button><button class="knapp anklag" ${valgt ? '' : 'disabled'}>${valgt ? `Anklag ${valgt}` : 'Velg en person'}</button></div>`}`;
+  document.querySelectorAll('.mistenkte button').forEach(b => { b.onclick = () => { valgt = b.dataset.navn; melding.textContent = ''; visMistenkte(); $(`[data-navn="${valgt}"]`).focus(); }; });
+  if (slutt) return;
+  $('.stryk').onclick = () => {
+    status.strøket = status.strøket.includes(valgt) ? status.strøket.filter(n => n !== valgt) : [...status.strøket, valgt];
+    valgt = null;
+    lagre();
+    visMistenkte();
+  };
+  $('.anklag').onclick = async () => {
+    const navn = valgt;
+    valgt = null;
+    if (!status.startet) { status.startet = true; tell(); }
+    if (await hash(navn) === hus.fasit.at(-1)) {
+      status.tyv = navn;
+      riktig('dør');
+      return;
+    }
+    status.anklager++;
+    if (!status.strøket.includes(navn)) status.strøket.push(navn);
+    lagre();
+    visMistenkte();
+    melding.textContent = `Nei, ${navn} har alibi. Tyven er fortsatt løs!`;
+  };
+}
+
 function riktig(i, svar) {
   tell();
   if (i === 'dør') {
@@ -276,8 +360,10 @@ function riktig(i, svar) {
     status.historikk.push(runde(status, new Date().toISOString()));
   } else status.svar[i] = svar;
   lagre();
-  boks.close();
   vis();
+  // Spor, funn og motiv vises før vinduet lukkes
+  if (i !== 'dør' && (hus.oppgaver[i].spor || hus.oppgaver[i].funn || erMotiv(i))) åpne(i);
+  else boks.close();
 }
 
 skjema.onsubmit = async e => {
@@ -288,6 +374,12 @@ skjema.onsubmit = async e => {
   const treff = [i === 'dør' ? hus.fasit.at(-1) : hus.fasit[i]].flat().indexOf(await hash(svar));
   if (treff < 0) {
     feil = true;
+    zoomet = erMotiv(i) && (status.hint[i] || 0) < 4;
+    if (zoomet) {
+      status.hint[i] = (status.hint[i] || 0) + 1;
+      zoom($('.motiv'), hus.oppgaver[i].motiv, status.hint[i], rolig);
+      lagre();
+    }
     visHint();
     felt.select();
     return;
@@ -298,6 +390,7 @@ skjema.onsubmit = async e => {
 hintknapp.onclick = () => {
   status.hint[aktiv] = (status.hint[aktiv] || 0) + 1;
   feil = false;
+  if (erMotiv(aktiv)) zoom($('.motiv'), hus.oppgaver[aktiv].motiv, Math.min(status.hint[aktiv], 4), rolig);
   if (erPakker(aktiv)) {
     const { navn, plass } = pakkehint(hus.oppgaver[aktiv])[status.hint[aktiv] - 1];
     spill.plasser(navn, plass);

@@ -17,4 +17,6 @@ Hintene ligger i klartekst, siden alle kan få dem opp i spillet uansett.
 ### Pakkeoppgaver
 
 Et hus kan ha pakkeoppgaver i stedet for rebuser (se nr. 3). Formatet og alle typene ledetråder står i `pakker.js`.
+
+Nr. 6 er en krimgåte. Ansiktene tegnes i `lek.js`, og feltene er forklart øverst i `rebuser.js`.
 Sjekk i konsollen at hver oppgave har nøyaktig én løsning: `gate[2].oppgaver.map(o => pakkeløsninger(o).length)`

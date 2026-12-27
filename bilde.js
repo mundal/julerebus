@@ -1,5 +1,5 @@
 // Tegner resultatet som et bilde (1080 × 1350) til deling. Bokstavene er med vilje utelatt.
-async function lagBilde({ nr, vegg, dør, farger, hint, tid, detaljer }) {
+async function lagBilde({ nr, vegg, dør, farger, merker, tid, detaljer }) {
   await Promise.all([600, 800].map(v => document.fonts.load(`${v} 80px "Schibsted Grotesk"`)));
   const B = 1080, H = 1350, M = 80, bakke = 1180;
   const c = document.createElement('canvas');
@@ -50,11 +50,11 @@ async function lagBilde({ nr, vegg, dør, farger, hint, tid, detaljer }) {
   x.fillStyle = '#fff';
   skriv(detaljer, M, 296, 40, 600, B - 2 * M);
 
-  // Vinduer: stjerne når rebusen ble løst uten hint
-  const g = 26, rader = Math.ceil(hint.length / 4), topp = 344;
+  // Vinduer: stjerne når rebusen ble løst uten hint, mørkt når den ikke ble løst (null)
+  const g = 26, rader = Math.ceil(merker.length / 4), topp = 344;
   const b = (B - 2 * M - 3 * g) / 4;
   const h = (846 - topp - (rader - 1) * g) / rader;
-  hint.forEach((n, i) => {
+  merker.forEach((n, i) => {
     const vx = M + (i % 4) * (b + g), vy = topp + Math.floor(i / 4) * (h + g);
     skygge(0.45, [vx, vy + 8], [vx + b, vy + 8], [vx + b, vy + h + 8], [vx, vy + h + 8]);
     x.fillStyle = KARM;
@@ -62,15 +62,16 @@ async function lagBilde({ nr, vegg, dør, farger, hint, tid, detaljer }) {
     const l = vx + 12, r = vx + b - 12, t = vy + 12, u = vy + h - 12, d = 22;
     const skyv = (1.5 - i % 4) * 9;
     const il = l + d + skyv, ir = r - d + skyv, it = t + 14, iu = u - 34;
-    flate(farger[i % farger.length], [l, t], [r, t], [r, u], [l, u]);
+    flate(n === null ? '#31429f' : farger[i % farger.length], [l, t], [r, t], [r, u], [l, u]);
     skygge(0.16, [l, t], [il, it], [il, iu], [l, u]);
     skygge(0.16, [r, t], [ir, it], [ir, iu], [r, u]);
     skygge(0.36, [l, u], [il, iu], [ir, iu], [r, u]);
     const mx = (il + ir) / 2, my = (it + iu) / 2;
+    if (n === null) return;
     if (n) {
       x.fillStyle = NATT;
       x.textAlign = 'center';
-      skriv(`${n} hint`, mx, my + 14, 40, 800, ir - il - 10);
+      skriv(n, mx, my + 16, 52, 800, ir - il - 10);
       x.textAlign = 'left';
     } else {
       flate(NATT, ...Array.from({ length: 10 }, (_, k) => {

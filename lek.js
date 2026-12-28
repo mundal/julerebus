@@ -1,4 +1,4 @@
-// Tegninger til krimgåten (se nr. 6)
+// Tegninger til krimgåten (nr. 6) og tett på (nr. 7)
 
 // Ansiktene i krimgåten. Hver egenskap kan være med i et spor.
 const ansikt = p => {
@@ -22,3 +22,34 @@ const ansikt = p => {
   ${p.sløyfe ? '<path fill="#161f5c" d="M50 90 32 80v20zM50 90l18-10v20z"/><circle cx="50" cy="90" r="4.500" fill="#ffc163"/>' : ''}
   </svg>`;
 };
+
+// Motivene i «tett på»: tegning på 200 × 200 og punktet man starter helt inntil
+const motiver = {
+  vott: { x: 101, y: 118, svg: `<path fill="#c8352e" d="M58 142V70c0-44 74-44 74 0v18l16-14c14-10 28 6 18 18l-34 38v12z"/><path fill="#fff" d="M95 48l9 9-9 9-9-9zM95 78l9 9-9 9-9-9zM72 63l8 8-8 8-8-8zM118 63l8 8-8 8-8-8zM72 93l8 8-8 8-8-8zM118 93l8 8-8 8-8-8zM95 108l9 9-9 9-9-9z"/><path fill="#fff" d="M52 138h86v36H52z"/><path stroke="#c8352e" stroke-width="5" d="M64 138v36M78 138v36M92 138v36M106 138v36M120 138v36"/>` },
+  klementin: { x: 74, y: 124, svg: `<circle cx="100" cy="112" r="68" fill="#f58a1f"/><path fill="#fff" opacity=".22" d="M52 96c6-22 24-34 44-36-16 8-28 22-32 40z"/><g fill="#d96f0c">${Array.from({ length: 46 }, (_, i) => { const r = 9 * Math.sqrt(i), v = i * 2.4; return `<circle cx="${(100 + r * Math.cos(v)).toFixed(1)}" cy="${(112 + r * Math.sin(v)).toFixed(1)}" r="1.600"/>`; }).join('')}</g><path fill="#3a7d2c" d="M100 50c10-28 42-34 60-24-10 20-34 32-60 24z"/><path stroke="#275c1e" stroke-width="2" fill="none" d="M100 50c18-4 36-12 52-22"/><path fill="#5b4a1f" d="M96 40h7v16h-7z"/>` },
+  pepperkake: { x: 118, y: 66, svg: `<path fill="#a8632c" d="M100 178C40 134 18 104 24 70c6-36 56-42 76-8 20-34 70-28 76 8 6 34-16 64-76 108z"/><path fill="none" stroke="#fff" stroke-width="6" stroke-linejoin="round" stroke-linecap="round" d="M100 160C56 126 36 100 40 74c5-24 40-30 60 8 20-38 55-32 60-8 4 26-16 52-60 86z"/><g fill="#fff"><circle cx="76" cy="100" r="5"/><circle cx="100" cy="112" r="5"/><circle cx="124" cy="100" r="5"/><circle cx="100" cy="134" r="5"/></g>` },
+  julekule: { x: 76, y: 86, svg: `<path stroke="#7a6a3a" stroke-width="3" d="M100 0v26"/><circle cx="100" cy="116" r="66" fill="#c8352e"/><path fill="#8f1f22" opacity=".55" d="M160 89a66 66 0 0 1-104 76c50 14 96-20 104-76z"/><path fill="#ffc163" d="M36 104q64 24 128 0l2 14q-66 24-132 0z"/><ellipse cx="74" cy="80" rx="11" ry="17" fill="#fff" opacity=".8" transform="rotate(35 74 80)"/><path fill="#d9a62e" d="M86 34h28v20H86z"/><circle cx="100" cy="28" r="7" fill="none" stroke="#d9a62e" stroke-width="4"/>` },
+  skøyte: { x: 105, y: 62, svg: `<path fill="#fff" stroke="#8593c9" stroke-width="4" stroke-linejoin="round" d="M58 22h56l4 66c20 8 48 12 52 34v14H56c-6-40 2-70 2-114z"/><path stroke="#161f5c" stroke-width="4" stroke-linecap="round" d="M88 36l26 8M90 50l25 8M92 64l25 8M94 78l25 8M114 36l-24 14M115 50l-23 14M117 64l-23 14"/><path fill="#6a3b20" d="M54 134h118v10H54z"/><path fill="#9aa5bd" d="M70 144h10v18H70zM142 144h10v18h-10z"/><path fill="#b9c3d8" d="M40 160h138c10 0 12-8 10-14 10 10 4 24-10 24H40z"/>` },
+  gulrot: { x: 88, y: 104, svg: `<path fill="#3f8f35" d="M128 66c-6-26 4-44 14-54 4 16 4 26 0 38 10-14 24-22 40-22-6 16-18 26-32 32 12-2 24 0 34 8-18 10-36 10-52 2z"/><path fill="#ee7a1a" d="M122 58c22-2 36 16 28 36C134 134 70 170 18 184 32 132 84 64 122 58z"/><path fill="none" stroke="#c45c0b" stroke-width="4" stroke-linecap="round" d="M96 78l18 14M78 102l22 16M60 124l16 12M118 112l12 8M46 148l10 8"/>` },
+  stjerne: { x: 116, y: 88, svg: `<path fill="#d9a62e" d="M98 0h4v24h-4z"/><path fill="#ffc21a" d="M100 14l24 56 60 6-46 40 14 60-52-32-52 32 14-60-46-40 60-6z"/><path fill="#e59f00" d="M100 14v88l24-32zM184 76l-84 26 38 14zM152 176l-52-74v42zM48 176l52-74-38 14zM16 76l84 26-24-32z"/><g fill="#fff6d0"><circle cx="100" cy="102" r="9"/><circle cx="100" cy="66" r="5"/><circle cx="136" cy="90" r="5"/><circle cx="122" cy="132" r="5"/><circle cx="78" cy="132" r="5"/><circle cx="64" cy="90" r="5"/></g>` },
+  lys: { x: 96, y: 107, svg: `<path fill="#f3e4c0" d="M76 78h48v88H76z"/><path fill="#fff7e2" d="M76 78h48v10c0 8-8 8-8 0-2-6-8-4-8 4v18c0 8-10 8-10 0V92c0-6-8-6-8 0v8c0 8-14 6-14-4z"/><path fill="#dcc795" opacity=".6" d="M114 98h10v68h-10z"/><path stroke="#161f5c" stroke-width="3" d="M100 80V64"/><path fill="#ff9d2e" d="M100 14c18 22 20 34 16 44-6 14-26 14-32 0-4-10 2-22 16-44z"/><path fill="#ffe27a" d="M100 36c9 12 10 18 7 24-3 7-11 7-14 0-3-6 0-12 7-24z"/><path fill="#c8352e" d="M44 162h112c0 16-16 24-32 24H76c-16 0-32-8-32-24z"/><circle cx="164" cy="168" r="11" fill="none" stroke="#c8352e" stroke-width="7"/>` },
+};
+const utsnitt = [36, 58, 88, 130, 200];
+function zoom(svg, m, trinn, straks) {
+  const { x, y } = motiver[m];
+  const mål = utsnitt[trinn];
+  const plass = b => {
+    const k = (a, s) => Math.min(Math.max(a - s / 2, 0), 200 - s);
+    svg.setAttribute('viewBox', `${k(x, b)} ${k(y, b)} ${b} ${b}`);
+  };
+  const fra = +svg.dataset.b || mål;
+  svg.dataset.b = mål;
+  if (straks || fra === mål) return plass(mål);
+  const start = performance.now();
+  (function steg(nå) {
+    if (+svg.dataset.b !== mål) return;
+    const t = Math.min(Math.max((nå - start) / 700, 0), 1);
+    plass(fra + (mål - fra) * (1 - (1 - t) ** 3));
+    if (t < 1) requestAnimationFrame(steg);
+  })(start);
+}

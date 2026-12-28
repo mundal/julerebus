@@ -12,6 +12,7 @@
 // gir       bokstaven vinduet gir, uansett skrivemåte (i stedet for `hent`)
 // tekster   egne statuslinjer for huset (valgfrie)
 // mistenkte, spor    krim: folk med synlige egenskaper, og ett spor per vindu. Døra tar et navn (se nr. 6)
+// motiv     tett på: navnet på en tegning i lek.js (se nr. 7)
 // fasit     hash av svarene i rekkefølge, med løsningsordet til slutt: await hash('SVARET')
 
 const hjul = `<svg viewBox="0 0 60 60" aria-label="Bilde"><circle cx="30" cy="30" r="25" fill="#f3f5ff" stroke="#161f5c" stroke-width="8"/><g stroke="#161f5c" stroke-width="3"><path d="M30 8v44M8 30h44M14.500 14.500l31 31M45.500 14.500l-31 31"/></g><circle cx="30" cy="30" r="5.500" fill="#d23b33"/></svg>`;
@@ -316,6 +317,34 @@ const gate = [
       '1feda0ebdd628ed11a16f47b72ff072e2366a7e5218412e70bfa6c2a069f8f63',
       '526407c6267285ab438af176542c9a3d32602f4f1bc6d06008c49915b259e64c',
       'e9d2e6405c5f3516991b28b3f73a5895ee7d1a0965f5b1db5334244d3ad89f9e',
+    ],
+  },
+  {
+    nr: 7,
+    lagring: 'julerebus-2026-tett-pa',
+    vegg: '#14606e',
+    regler: 'Hvert vindu skjuler noe som hører vinteren til, sett altfor tett på. Gjett hva det er. Du starter med fem poeng per vindu og mister ett for hver gang du gjetter feil eller zoomer ut. Tør du å gjette tidlig?',
+    løsning: { antall: 8, hint: ['Første bokstav er J.', 'Før kom det i posten med frimerke.'] },
+    oppgaver: [
+      { motiv: 'vott', gir: 'O', spørsmål: 'Hva er dette?', hint: ['Holder fingrene varme i snøen.'] },
+      { motiv: 'klementin', gir: 'T', spørsmål: 'Hva er dette?', hint: ['Lett å skrelle, og god å ha i julestrømpa.'] },
+      { motiv: 'pepperkake', gir: 'E', spørsmål: 'Hva er dette?', hint: ['Stekt, sprø og pyntet med melis.'] },
+      { motiv: 'julekule', gir: 'J', spørsmål: 'Hva er dette?', hint: ['Henger på en grein i desember.'] },
+      { motiv: 'skøyte', gir: 'K', spørsmål: 'Hva er dette?', hint: ['Den glir best på isen.'] },
+      { motiv: 'gulrot', gir: 'U', spørsmål: 'Hva er dette?', hint: ['Snømannen bruker den som nese.'] },
+      { motiv: 'stjerne', gir: 'R', spørsmål: 'Hva er dette?', hint: ['Den lyser i vinduet i adventstida.'] },
+      { motiv: 'lys', gir: 'L', spørsmål: 'Hva er dette?', hint: ['Det trenger en fyrstikk.'] },
+    ],
+    fasit: [
+      ['739cd6396bf4b27e6e7e178e805f8351eabfd1b73646b7055fe2dc12ebbcc2e1', '278f409d48cb4c154f90a55ccfec25f102e29f324bbdee67d419ec1f8d492c2d', 'e83d9cf40e2f6f395a9e9a84f11acfb2e0652298cff095399d751554a1aeced5', 'dc5dfec74ee2ea5f83b53dd877c5555f0c0d3959ef114ead2b04213000a8bbdb', '9bf6f57741001e16a6f29ce54c92cbf225f0c17d04420628ca066b9370ff8900', 'b97ce70dedaaf8c66baedbfc9216dfd4545a9391c4840bd38a2e241f7f19c7f4', 'cad9ab885e9997dd97492d77b2370258db73371ae817a6c20ab90584c24f9cfd', '8f74fd8310de9c144275d1bad3152b67e05ba0d505b7f665809ab116117f6ce8', '7297a61ed28e91916cba61c9980b675ef98f9fafac461fea5284cecab9af10e1', '80e740200c39f0610f197bfe0482323058623d3265c2a4ead72654c15d2fba28'],
+      ['59b9ccf3e26dc771c2536941eb6b4c7ee1c27a53b4899c67d0b984c5783dae71', 'a9278c1f862a18f71d7c669cddafebceff38bf5a21897b9bf5e855d5c7af384d', 'ae1c3a2a6b5883995ba0103c7df2bc554d31e1497684ee80142423c043ec2525', 'a3ba02ba27d40b2fb455fe6cfbc3e19207f2462c01f14673db98d4ac3379b394', 'fb7e02668fd02b9a72caa11bfa6ccf512f2821be49ab570cfdf3f20c83d99d4e', '7c616bdbe2191a0cc5fa02efee926aae0f27464cfc8f73d6fc14541bdacc1120'],
+      ['9c775f3ce7143a38299cdfcfd1a31b2067a5b9c485eed1b05c6e40a8937ef1f0', '966bf65fa37fb436fca69d60b5dd6f20ff814fbfacba8a594df378c48b04f64a', 'b9159ad44a974b23ad363afa250707a916d75d6dd3d9285d14c16f6df6534ca9', '8ed8ae3a4198a83f72d1f19dc89fccea71e71afacd5b2b4c949e42769c4e7657', '91dc591f2bc6b847d669e762bce1d292532a649e867e2be335258e1efb2ec1c2', '146094fbc93f7e11bd4ed7bea0c492bbd8b04d2764b8e837d8d4db42917566d9'],
+      ['859bdbc618c81c7d4fdf7c2e87cf2ad00d33e37ffd59e404fac55bbd47146639', 'c45f84c63bc9441632a1ad7a0fcacc92bf8068f2ed53f7e7df55021f37df6379', '1cf28c02b10255663681678e56b7133a0038ef8ab58dc0d0fc97b14e88b12919', 'ac173ebfb67b3a9e7daf4d9d07a3b8412bb7deebaf2854088714acce8a787a1a', '752d72bb699e64d1df348f6fde7fbe5c9b4d14a52ea59750c3948eadbe08774e', 'b7725ca5236f246a2e59dbf009d21cdd88bc8cc03a03c1f931dc2dd87aefe0c5', '0040886674784f8bdf2d083beef0d45b05f1bf4135b57ae902f84e79518cd6eb'],
+      ['408fedb9bb886a916ef0031246f4979f3945b862d0d0b7ce5580362df7e500ce', 'fb31dd34c652fc8e1219d44c7ae1709f23444764f330862cb869d41a883936b2', '3ac9ecef635f5c735548648abb93c93f3f70d176fc1dfea51ad4c035512bd232', '5af1ada5a54559062485abe799b44ed217fea660ed51fd1a2b8192a923cadbbc', '98ff46ee66a988419fcf069b9fdf5a95d372664dbe49c40f16fbc6c9c18924bf', '1ec02a0ef1a4600cdb69255aa94a90827ec0ea6772add03ada502defdcc4c742', 'af75411d2b01d743a21e84d7e5c63ee819b9279f0189529db469f02c59734e9a'],
+      ['56accf1cf00fcbe8fc78e292286447948014fd8ed6d5312fd72b11911aafe629', 'b0ac9bba3bf4f9add9f386754421ecba0f21795ae97ebe5646af99be48b50bfc', '6367fa94bd1c101180f4aa5d575fb1a7570fd2c6487cd3515e344fdf789d94ee', '5e49ea96ef3f5b68ab91a9915086280a5a9ef5691db71b8dab319b9129b22661', '8cbabcfbaf1f4a68665c6b84afa3c4f950ff69553191f921d3b8aafffc12e772'],
+      ['e13c7c5b109d047182f82f1cb0badbe435e6e3d550b5ef30904bdf983aee463b', '9908335be94ebee1371773da1a7a25b2582b06834d5fe85a3d4417485f060a2e', '1fe194bddfc9760732ffa1cc287dcb3e4c9416a13f23813c00725ac2dd59b860', '3d3816b0a87e37b491a1b8a412fa3088da150f874f0f825d60e1465beb750767', '04389f838b0987a1b86bb15294801c28f5bf94c5bb48c1d41c039cfb81c02948', 'de1c6fc14df7a8fab4ac12f911f8bd063d1a72580b87c90570bacca65adabb9e', '5a355f5602d39a0021e2d5596e8ab517222ce9c7a1ea28e0a46047e245ece3ce'],
+      ['7d0a5edfc3312d0eafc9feab3b26091bd9076dc12aefdec2bd302329740e1c82', 'ebda5a9475bb7f737a2493e2448fbc5e05030c23ff863e30995abeb88d4126bd', '9c1cf1c700d735fbc8b34400b9423f55beeea9a87d46aed71e8e95d20da1e97e', 'f2b882dfea3db382a0d419a88a5e1222e73027194e10fda3bf2036c7cc6e1314', '7308b9307b5898412906eef6280a4a390cddafc3eda8be060a37352a120cb04f', 'bbe4cc883d28a563659dcb5ebd27abf7a07e62c7c5ebac0a2d08d66136b7eaeb', 'aaf0751e96e21e8387f7b88230b13acc3f251f973a6b1305a2e473037c3b4db5', '0e3e0a6004e6c2344e7d22335f18e431bee05b6e0492e7886820490cc8e3cf1a', 'b6b26236e1cdcfa5a787960aa983e983beb81022031db9b320598b558a1cb2d2', '620c0c23759ffe29ee790bbc099641c72da172981bddb547ccf56055f71c2648'],
+      '7639f39973f0757eeebd2c95e82e411d0bb29f1711019c783768d3ff65ce892d',
     ],
   },
 ];

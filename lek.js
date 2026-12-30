@@ -1,4 +1,4 @@
-// Tegninger til krimgåten (nr. 6) og tett på (nr. 7)
+// Tegninger til krimgåten (nr. 6), tett på (nr. 7) og hytta (nr. 9)
 
 // Ansiktene i krimgåten. Hver egenskap kan være med i et spor.
 const ansikt = p => {
@@ -53,3 +53,16 @@ function zoom(svg, m, trinn, straks) {
     if (t < 1) requestAnimationFrame(steg);
   })(start);
 }
+
+// Tingene man undersøker på hytta
+const rekke = (...l) => l.map(t => `<p class="linje">${t}</p>`).join('');
+const scener = {
+  klokke: () => `<svg class="stor" viewBox="0 0 200 200" role="img" aria-label="En veggklokke. Den lille viseren står mellom 7 og 8, og den store på 8."><circle cx="100" cy="100" r="92" fill="#fff" stroke="#6a3b20" stroke-width="12"/>${Array.from({ length: 12 }, (_, i) => { const v = (i + 1) * Math.PI / 6; return `<text x="${(100 + 70 * Math.sin(v)).toFixed(1)}" y="${(107 - 70 * Math.cos(v)).toFixed(1)}" text-anchor="middle" font-size="19" font-weight="700" fill="#161f5c">${i + 1}</text>`; }).join('')}<path stroke="#161f5c" stroke-width="8" stroke-linecap="round" d="M100 100V62" transform="rotate(230 100 100)"/><path stroke="#161f5c" stroke-width="5" stroke-linecap="round" d="M100 100V46" transform="rotate(240 100 100)"/><circle cx="100" cy="100" r="7" fill="#d23b33"/></svg>`,
+  dyr: () => `<p class="linje brett">🦊 🦌 🦉 🦌<br>🦊 🦊 🦌 🦊</p><p class="lås">🦊 🦌 🦉</p>`,
+  kopper: () => rekke('☕ + ☕ = 10', '☕ + 🍪 = 8', '🍪 + 🕯️ = 7', '☕ + 🍪 + 🕯️ = ?'),
+  bøker: () => `<div class="hylle">${[['blå', '#2f5fc4', 7], ['rød', '#c8352e', 2], ['oransje', '#e07b16', 9], ['grønn', '#2f7d45', 6]].map(([n, f, t]) => `<span><b style="background:${f}">${t}</b>${n}</span>`).join('')}</div>`,
+  rute: () => '<p class="dugg"><span>SE UNDER<br>MATTA</span></p>',
+  brev: () => '<p class="linje brett">16 &nbsp; 5 &nbsp; 9 &nbsp; 19</p>',
+  kart: () => `<div class="kart">${['🏠', '', '🌲', '', '⛄', '', '🦌', '', '', '', '🌲', '', '⛷️', '', '🎁', '⛄', '', '🛷', '', '🌲', '🎄', '', '', '🦌', ''].map(t => `<span>${t}</span>`).join('')}</div>`,
+  safe: () => '<p class="lås">🍪 🦉 📘 ☕</p>',
+};

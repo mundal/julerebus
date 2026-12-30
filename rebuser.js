@@ -13,6 +13,7 @@
 // tekster   egne statuslinjer for huset (valgfrie)
 // mistenkte, spor    krim: folk med synlige egenskaper, og ett spor per vindu. Døra tar et navn (se nr. 6)
 // motiv     tett på: navnet på en tegning i lek.js (se nr. 7)
+// scene, funn, krever, stengt   hytta: ting å undersøke, det man finner, og vinduer som må løses først (se nr. 9)
 // fasit     hash av svarene i rekkefølge, med løsningsordet til slutt: await hash('SVARET')
 
 const hjul = `<svg viewBox="0 0 60 60" aria-label="Bilde"><circle cx="30" cy="30" r="25" fill="#f3f5ff" stroke="#161f5c" stroke-width="8"/><g stroke="#161f5c" stroke-width="3"><path d="M30 8v44M8 30h44M14.500 14.500l31 31M45.500 14.500l-31 31"/></g><circle cx="30" cy="30" r="5.500" fill="#d23b33"/></svg>`;
@@ -375,6 +376,36 @@ const gate = [
       ['cef33f9a643661da67124135b8693aaabc248f777a9edf00ebc4df7efdf50464', '13dc3a5a0f79194ebafb10018cb1537b73156eb141bf2bc2fbbb813779e196df', '7424808ef0659e64f9777cf7076ab512999e06d0a452682a1cd2b305acd4c7f3'],
       ['95dea0ed5e4c0cbb69ff15d7795ac9cb556d6cf15eacbe4598e9a9c6819adc8e', '16d5bb4b7a0d28a20cb39fb8893cec376c53aec46220a25164b0a631e099691c'],
       'c5b8a6a08bcb9aa64acf2ac45b79a029a0944f389a35fd14286f82345d8a396e',
+    ],
+  },
+  {
+    nr: 9,
+    lagring: 'julerebus-2026-hytta',
+    vegg: '#2b3f55',
+    klokke: true,
+    regler: 'Du er snødd inne på hytta, strømmen er borte og døra er låst. Løs vinduene for å komme deg ut. Noen åpner seg først når du har funnet noe annet, og klokka går fra du åpner det første.',
+    tekster: { ferdig: 'Du kom deg ut!' },
+    løsning: { antall: 8, hint: ['Første bokstav er N.', 'Han har skjegg og sekk.'] },
+    oppgaver: [
+      { scene: 'klokke', gir: 'S', fortelling: 'Klokka på veggen stoppet da strømmen gikk. Skuffen under har en lås med fire siffer.', spørsmål: 'Hva står klokka på? (fire siffer)', funn: '🔥 En eske fyrstikker. Nå kan du tenne lys.', hint: ['Skriv timer og minutter, for eksempel 0315.', 'Den lille viseren er mellom 7 og 8. Den store peker på 8.'] },
+      { scene: 'dyr', gir: 'A', fortelling: 'Fyrstikkene lyser opp et bilde over senga. Under bildet står en kiste med tre dyr på låsen.', spørsmål: 'Hva er koden på kista? (tre siffer)', funn: '📜 En lapp: «Rød, grønn, blå, oransje.»', hint: ['Tell dyrene på bildet.', 'Først antall rever, så hjorter, så ugler.'], krever: [1], stengt: 'Det er bekmørkt på soverommet. Du trenger noe å tenne lys med.' },
+      { scene: 'kopper', gir: 'N', fortelling: 'På kjøkkenbordet ligger et regnestykke ved siden av en låst kakeboks.', spørsmål: 'Hva blir det siste svaret? (to siffer)', funn: '🍪 En pepperkake. På lokket står det: «Husk hva hver ting er verdt.»', hint: ['Begynn med den øverste linja. To like kopper blir 10.', 'En kopp er 5 og en kake er 3. Hva er da lyset?'] },
+      { scene: 'bøker', gir: 'F', fortelling: 'I bokhylla står fire bøker med tall på ryggen. Skapet ved siden av har en lås med fire siffer.', spørsmål: 'Hva er koden på skapet? (fire siffer)', funn: '🧤 Et par varme votter.', hint: ['Lappen fra kista sier hvilken rekkefølge bøkene skal leses i.', 'Rød først, så grønn, blå og oransje.'], krever: [2], stengt: 'Skapet ved bokhylla er låst, og du vet ikke hvilken rekkefølge tallene skal stå i. Kanskje det ligger noe i kista på soverommet, vindu 2?' },
+      { scene: 'rute', gir: 'I', fortelling: 'Noen har skrevet på det duggete vinduet, men fra utsiden.', spørsmål: 'Hvor skal du lete?', funn: '🔤 En kodenøkkel: A = 1, B = 2, C = 3, og så videre.', hint: ['Teksten er speilvendt.', 'Les fra høyre mot venstre. Det siste ordet er svaret.'] },
+      { scene: 'brev', gir: 'R', fortelling: 'Et brev uten avsender. Det står bare fire tall på det.', spørsmål: 'Hvor er neste lapp gjemt? (fire bokstaver)', funn: '🧭 En veibeskrivelse: «Fra hytta: 3 til høyre, 3 ned, 1 til venstre.»', hint: ['Kodenøkkelen gjør tallene om til bokstaver.', '16 er P og 5 er E.'], krever: [5], stengt: 'Brevet er skrevet i kode. Du trenger en kodenøkkel. Kanskje ruta i vindu 5 kan hjelpe?' },
+      { scene: 'kart', gir: 'S', fortelling: 'Et kart over tunet henger på veggen.', spørsmål: 'Hva står der veien ender?', funn: '🔐 En lapp: «Safen kan åpnes. Du har sett alle tallene før.»', hint: ['Begynn på huset, og følg veibeskrivelsen fra peisen.', 'Tell rutene uten den du står på. Du ender i den fjerde raden.'], krever: [6], stengt: 'Kartet hjelper deg ikke før du vet hvilken vei du skal gå. Kanskje brevet i vindu 6 sier noe?' },
+      { scene: 'safe', gir: 'E', fortelling: 'Nøkkelen til ytterdøra ligger i safen. På låsen er det fire små bilder.', spørsmål: 'Hva er koden på safen? (fire siffer)', funn: '🗝️ Nøkkelen! Nå mangler du bare ordet til døra.', hint: ['Hvert bilde står for et tall du har sett på kjøkkenet, på soverommet eller i bokhylla.', 'Åpne vindu 2, 3 og 4 en gang til. Ugla telles på bildet over senga.'], krever: [3, 4, 7], stengt: 'Safen er for vanskelig ennå. Se på kjøkkenet, i bokhylla og på kartet først (vindu 3, 4 og 7).' },
+    ],
+    fasit: [
+      ['87a01bcad0a8dc1e11f72a68e4a6dd7de94cd9c6fc5b96c663d2ee09c93eabc6', 'be114ebf0241367c4d9b9d17983b347be91f3a6f538074302dcae423276e3366', 'd1c38fc2b437e560d7e8851ae5c4f3069b5fc058b1db936a29881d1e0f071257'],
+      'f49a2ae38cfa392c6f4609246ef41e93dc14199b63dada9e693a0e5d68fc70ff',
+      'd9c1b9919dadb183074f54394a655277d49ed2d2f980c099d641f32604ac78ab',
+      'ab84537c9ec76ca22ad96378a3a485fa698db6b70c4c9197703c91110e205235',
+      ['e7338730876fd71411185893af4ae9f56b509447b1568b4e61f4ea2f3ff85f64', '6cd89a57d69f92cb1986592f4cbff1f2c3c1f1daae2f7e628b92507c70f0468e', 'ef3b1f2664c56bb06da541c21862e3f44ee38e5ed655e04de5899ed9e0665188', 'aae1fb864c51524b8b295b4e451755173c46e87160dc050adbd31bf34ab499de', 'c523f10177012eb0a15246a65e945c8dd463232690509a6278ed2cb1da04a488', '04ec1784ed958e028bf91b4a3f65d3c4f3203e3983d2b4797050b1d663216469', '339feebf771332728474f5e6a900d3e58ab79fb8d272b27c1addebd278bbefc2', '7e69764728a74ea9efb2ddfc166ef08d0e72c4897553ae29425ba6c30b06951e', 'd544b67ac2b981d8159d97af17fa9cdb79ad144cea36780f1b469fd936905aea'],
+      ['72f2a884dab902427c957a403b337aad6d2de0ac6177538baf852acbc5023190', '88443be73c1615e257ab3c8e9d8b1c07dcb9e41c711a8da7c078bd846008322d', 'b7d55ee20190d1e0a9dd41b308f07382eb5a78c7d1adac454065634d68e0027f', '88443be73c1615e257ab3c8e9d8b1c07dcb9e41c711a8da7c078bd846008322d'],
+      ['a336c572f34b2f94660bf24b727b4c180e4f654a8e03feec5f1d0c90abc7e271', '58464ace0bd12a4ef5ad0cc02824b1d683724161c26e9d7126dae374cb82a885', '7194a8bde0e4c63b2f5df40b79de7569c050a3c27d454d6ce81acb6a10bd9186', '4246b57ac9da465ad10bd83211ca69b3e0ea0f831d7d3d6e3295a69ff247a21e', 'd7ea8de70a1b88bcfd0ccce63ae5a04b554ad463fb6f78263d79962e207bce3c', '693a2936a19c69810cb73d3c5a4ea2ba0ab3d93a3f96bb02a5aad22486c36f11', '9e9b4018d9a5ff11d193722b3da01fb2d54625a7900c73435a1e4f2a9f78cd7d', 'be939da9a536c1203de3d2a1fba0ffc268bb5f15a06fd7bc2d216049f938421b', 'cfe8ad5a3407ff962f03577f7a464f4ad1e24c0cb9c251cef1874d419a8f1bf8'],
+      'e6f4f2bfeb391c29ecb08fe12077a1e2e84f00ec74fc255f0aa239f4fab59fd4',
+      'a6269b81855d6d35f4f019067eab27d99f2727523794cfb9df088904a411c090',
     ],
   },
 ];

@@ -1,5 +1,5 @@
 // Tegner resultatet som et bilde (1080 × 1350) til deling. Bokstavene er med vilje utelatt.
-async function lagBilde({ nr, vegg, dør, farger, merker, tid, detaljer }) {
+async function lagBilde({ tittel, fest, vegg, dør, farger, merker, tid, detaljer }) {
   await Promise.all([600, 800].map(v => document.fonts.load(`${v} 80px "Schibsted Grotesk"`)));
   const B = 1080, H = 1350, M = 80, bakke = 1180;
   const c = document.createElement('canvas');
@@ -42,7 +42,7 @@ async function lagBilde({ nr, vegg, dør, farger, merker, tid, detaljer }) {
   // Tekst
   x.fillStyle = '#fff';
   x.letterSpacing = '-2px';
-  skriv(`Julerebus nr. ${nr}`, M, 142, 88, 800, B - 2 * M);
+  skriv(tittel, M, 142, 88, 800, B - 2 * M);
   x.letterSpacing = '-1px';
   x.fillStyle = GUL;
   skriv(tid, M, 236, 66, 800, B - 2 * M);
@@ -109,8 +109,16 @@ async function lagBilde({ nr, vegg, dør, farger, merker, tid, detaljer }) {
     [[50, 30], [40, 62], [62, 76], [34, 102]].forEach(([a, e]) => prikk(gx + a * k, gy + e * k, 7, GUL));
   });
 
+  // Raketter på nyttårsaften
+  if (fest) [[900, 150, 92, GUL], [765, 268, 50, '#f7a8c4'], [1010, 292, 52, '#8fe0c0'], [300, 960, 66, '#f7a8c4'], [800, 950, 66, '#8fe0c0']].forEach(([px, py, r, farge]) => {
+    for (let k = 0; k < 24; k++) {
+      const v = k * Math.PI / 12, u = k % 2 ? 1 : 0.65;
+      [0.4, 0.7, 1].forEach((d, j) => prikk(px + Math.cos(v) * r * d * u, py + Math.sin(v) * r * d * u, 2 + j * 1.4, k % 2 ? farge : '#fff'));
+    }
+  });
+
   // Snøfnugg på faste plasser, utenom teksten
-  for (let i = 0; i < 70; i++) {
+  for (let i = 0; i < (fest ? 0 : 70); i++) {
     const px = (i * 397 + 60) % B, py = (i * 211 + 30) % bakke;
     if (py > 60 && py < 320 && px < 900) continue;
     prikk(px, py, 2.5 + i % 4, 'rgb(255 255 255 / .9)');
@@ -118,7 +126,7 @@ async function lagBilde({ nr, vegg, dør, farger, merker, tid, detaljer }) {
 
   x.fillStyle = NATT;
   x.textAlign = 'center';
-  skriv('Klarer du det bedre?', B / 2, 1252, 40, 600, B - 2 * M);
+  skriv(fest ? 'Takk for i år, og godt nyttår!' : 'Klarer du det bedre?', B / 2, 1252, 40, 600, B - 2 * M);
   skriv('jul.heimekontoret.no', B / 2, 1314, 54, 800, B - 2 * M);
   return new Promise(ok => c.toBlob(ok, 'image/png'));
 }

@@ -9,12 +9,12 @@
   <meta property="og:title" content="Julerebus fra Heimekontoret">
   <meta property="og:description" content="Løs rebusene, tenn lysene i huset og finn ordet som åpner døra.">
   <link rel="icon" href="favicon.svg" type="image/svg+xml">
-  <link rel="stylesheet" href="style.css?v=16">
-  <script src="rebuser.js?v=16" defer></script>
-  <script src="pakker.js?v=16" defer></script>
-  <script src="lek.js?v=16" defer></script>
-  <script src="bilde.js?v=16" defer></script>
-  <script src="spill.js?v=16" defer></script>
+  <link rel="stylesheet" href="style.css?v=17">
+  <script src="rebuser.js?v=17" defer></script>
+  <script src="pakker.js?v=17" defer></script>
+  <script src="lek.js?v=17" defer></script>
+  <script src="bilde.js?v=17" defer></script>
+  <script src="spill.js?v=17" defer></script>
 </head>
 <body>
   <canvas id="snøfall" aria-hidden="true"></canvas>
@@ -56,6 +56,16 @@
     <div class="deling">
       <button id="del" class="knapp">Del bildet</button>
       <button id="kopier" class="knapp">Kopier teksten</button>
+    </div>
+  </dialog>
+
+  <dialog id="fest" aria-labelledby="festtittel">
+    <canvas id="raketter" aria-hidden="true"></canvas>
+    <button class="lukk" aria-label="Lukk">×</button>
+    <div>
+      <h2 id="festtittel">Godt nyttår!</h2>
+      <p>Takk for i år, og takk for at du løste rebusene.</p>
+      <button id="festresultat" class="knapp">Vis resultatet</button>
     </div>
   </dialog>
 </body>

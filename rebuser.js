@@ -10,6 +10,7 @@
 // regler, spørsmål   egne tekster for huset (valgfrie)
 // type, ord          sjanger og ordlengder, for oppgaver der svaret er en tittel (valgfrie)
 // gir       bokstaven vinduet gir, uansett skrivemåte (i stedet for `hent`)
+// navn, fest         eget navn på huset, og raketter i stedet for snø når det er løst (se nr. 10)
 // tekster   egne statuslinjer for huset (valgfrie)
 // mistenkte, spor    krim: folk med synlige egenskaper, og ett spor per vindu. Døra tar et navn (se nr. 6)
 // motiv     tett på: navnet på en tegning i lek.js (se nr. 7)
@@ -406,6 +407,38 @@ const gate = [
       ['a336c572f34b2f94660bf24b727b4c180e4f654a8e03feec5f1d0c90abc7e271', '58464ace0bd12a4ef5ad0cc02824b1d683724161c26e9d7126dae374cb82a885', '7194a8bde0e4c63b2f5df40b79de7569c050a3c27d454d6ce81acb6a10bd9186', '4246b57ac9da465ad10bd83211ca69b3e0ea0f831d7d3d6e3295a69ff247a21e', 'd7ea8de70a1b88bcfd0ccce63ae5a04b554ad463fb6f78263d79962e207bce3c', '693a2936a19c69810cb73d3c5a4ea2ba0ab3d93a3f96bb02a5aad22486c36f11', '9e9b4018d9a5ff11d193722b3da01fb2d54625a7900c73435a1e4f2a9f78cd7d', 'be939da9a536c1203de3d2a1fba0ffc268bb5f15a06fd7bc2d216049f938421b', 'cfe8ad5a3407ff962f03577f7a464f4ad1e24c0cb9c251cef1874d419a8f1bf8'],
       'e6f4f2bfeb391c29ecb08fe12077a1e2e84f00ec74fc255f0aa239f4fab59fd4',
       'a6269b81855d6d35f4f019067eab27d99f2727523794cfb9df088904a411c090',
+    ],
+  },
+  {
+    nr: 10,
+    navn: 'Nyttårsrebusen',
+    fest: true,
+    lagring: 'julerebus-2026-nyttar',
+    vegg: '#2f3a7c',
+    dør: '#b0282f',
+    regler: 'Årets siste rebus! Her er litt av alt: bokstavrebuser, sanger, uttrykk og ting sett tett på. Finn ordet som åpner døra, så går det av med et smell.',
+    tekster: { ferdig: 'Rakettene er i lufta!' },
+    løsning: { antall: 8, hint: ['Første bokstav er R.', 'De sendes opp klokka tolv.'] },
+    oppgaver: [
+      { type: 'Bokstavrebus', biter: [{ tekst: 'KAL' }, { bilde: '🐄', regel: '+ N' }], antall: 6, gir: 'K', hint: ['Stor fugl som mange spiser på nyttårsaften.', 'KAL + KU + N'] },
+      { type: 'Tett på', motiv: 'glass', gir: 'E', spørsmål: 'Hva er dette?', hint: ['Løftes klokka tolv, og det bobler i det.'] },
+      { type: 'Uttrykk', biter: [{ bilde: '⏰' }, { bilde: '✈️' }], ord: [5, 4], gir: 'E', spørsmål: 'Hvilket uttrykk er dette? (5 + 4 bokstaver)', hint: ['Sier man når man ikke skjønner hvor året ble av.', 'TIDEN …'] },
+      { type: 'Sang', biter: [{ bilde: '😀' }, { bilde: '🆕' }, { bilde: '📅' }], ord: [5, 3, 4], gir: 'A', spørsmål: 'Hva heter den? (5 + 3 + 4 bokstaver)', hint: ['Sunget av ABBA, og på engelsk.', 'HAPPY …'] },
+      { type: 'Bokstavrebus', biter: [{ tekst: 'MID' }, { bilde: '🌃' }], antall: 7, gir: 'T', hint: ['Da skifter året.', 'MID + NATT'] },
+      { type: 'Tett på', motiv: 'stjerneskudd', gir: 'R', spørsmål: 'Hva er dette?', hint: ['Barna holder det i hånda ute, og det spruter gnister.'] },
+      { type: 'Sang', biter: [{ bilde: '🔚' }, { bilde: '🔟' }, { bilde: '9️⃣' }, { bilde: '8️⃣' }], ord: [3, 5, 9], gir: 'T', spørsmål: 'Hva heter den? (3 + 5 + 9 bokstaver)', hint: ['Åttitallslåt fra bandet Europe, med en kjent synthintro.', 'THE FINAL …'] },
+      { type: 'Uttrykk', biter: [{ bilde: '🆕' }, { bilde: '📅' }, { bilde: '🆕' }, { bilde: '🚪' }], ord: [4, 2, 3, 10], gir: 'R', spørsmål: 'Hvilket uttrykk er dette? (4 + 2 + 3 + 10 bokstaver)', hint: ['Sier man 1. januar, med friskt mot.', 'NYTT ÅR, …'] },
+    ],
+    fasit: [
+      'fd8344954e00b729e55fa18e065032d22a7cc640861a2fa139c1a89452f53c84',
+      ['aad3040d0ee69e362bcc63fd8c6662aea283a434c3c046bf5ccb2f7891b45a6f', 'a0e13c54eb379f98d290b1a9a0650881bffe0eeb1949370c90c0935f91aaf9bd', '05dc25dd29e8ce5ffe9af1c33ffd6c08fd2450d1e19e3090844835dc5e43777c', '212219a4538e2933ba71d7a7d0e6bdedbdfee5ebe345084e629c9b30c9d80be5', 'ac482072847c6c536a9dc188640458ac2f9ccce668e7d97435904cfd15f014da', '4936ca7e96a94c7f99325c507c6d0451f0c7c95296f7effddd35641bc8ba017d', '669b0a5c4dd91cab431a28da625c626c1ea1f8b5ce82964741a1b390cd8c6027', 'cc45d0608cdc6c49b8662f96cba667ec2350b72cce8a24c4c9a9685ec58f800b', '329188114892b5500e9fee078b02a377571d0be2a184cd57a4ba75c8ad16784d', '7710c7c881af7ca4543228e07f44772765851e675b2fb986f797a85dbe723a51', 'ee49cf4e043f39a62b8c4baba8c64ff91907406d1bdaa18eb3275f2fe4aa0a80', 'b1267caa599449d420faed6bd52eeabf578dce995e68b014fe80285c748441ab', '695659505dba0d0ec9e67caa7dbb98da140d9b9ea42daf9bea02f356eba4aa2b', '5eac9f96e9d1d3ac954be337881a1eba1c23282747f1c242acff317c975646b2', '8303d201e34885a5ff6e64c51e05fd1486e68be8c28da6b51dc364ecc8fd9d96', 'aad3040d0ee69e362bcc63fd8c6662aea283a434c3c046bf5ccb2f7891b45a6f', '497237cfe19a978a776134cd593b63f54e11629791df554971f4a6906816aed5', '015ee96df17e9263615b56e1da8be9517349c75144265090e4dae236628a4466'],
+      ['4b6ef220b39f8a2213790f41c7d609421bdc38cb916f9359a5a88fdf568940dd', 'd1c571e4fb3d3c0d3da9bebc27101036fdedfc72b33c3dec22e60e41420d1e03', '7f7478005dd961b682c12eface6b372750b4c2fb97c1c124e20354518624ec08', 'e75941c785b12bd224863b0f30665efe0047c3a2914f7d730425267a63d5b913', '9b04b77b140f997de300fda9be21c7f2151f7db2aa6c997dc974e8ca5e750333', '8fd74933ed68bcf6d037d93350ac03d3546c4945b4758aa4651fc8a314e19a40'],
+      'b67e80fd607a9ded83ddd992595ec5be316eb6ecae405550f2155373b6335fa2',
+      '06d25ef035ebd6cb7ee58bb8148e15b811326a2d282592901e886589a870f24f',
+      ['334573cccf76a1881d2b60ac76188251700762ce0683044ac1a32773f520c668', '56ae1c374b5c29c20675b072b6a0e00c8d4d1e96b401156c5c86bb09012f03fa', '5c5594f20d5033699d14ad9e402583914d2a9c85d5e6c53c066b3e52b1b9a51c', '1ed46bd21db6d87459fcbde510ece3ea1693e34783df7d0d5cf1f2f12dc03388', '1ed46bd21db6d87459fcbde510ece3ea1693e34783df7d0d5cf1f2f12dc03388'],
+      ['ce358d9d8972c12da529294efcd51ea11508aaf6a1b62becbdecf06972ebfa9a', 'cc2ea213efcb4f772b552969ff4f03b314e39e0a66893f3de3a07eee26776421'],
+      ['d9916bb7a938426f75be3cc111dd0f650abf7fcffd30cb99f36e99975ba142e0', '561090154b6759567d3483989efafadb455847d62b1420b9e88f91d7adaa212e', '3443293760adf649c2a829a98dac7d12a0d915eb735443b60df047aef2e0a941', 'a4bb33685f0d115afed9b27c97c4f9f580f6d9311e16a1de8756d48d208c0cb7', 'f1448954ad5b59e8975e776e7821cbec6ca96c9b85bd8e2ca3e6660a351a8c5a'],
+      'e31f43c1c2fabfd9d326eb3b60040fc42e4df97d99870ef406d6197cb0794dce',
     ],
   },
 ];

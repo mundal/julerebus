@@ -150,3 +150,14 @@ dialog :focus-visible { outline-color: var(--vegg); }
 .valg { display: flex; gap: .5rem; position: sticky; bottom: -1.5rem; padding: .75rem 0; background: #ffe2a0; }
 .valg .knapp { flex: 1; }
 .valg .stryk { background: none; box-shadow: inset 0 0 0 2px var(--natt); color: var(--natt); }
+
+/* Nyttårsaften */
+#fest { width: 100%; height: 100%; max-width: none; max-height: none; border: 0; padding: 0; overflow: hidden; background: #0f1540; color: #fff; }
+#fest[open] { display: grid; place-items: center; text-align: center; }
+#raketter { position: absolute; inset: 0; width: 100%; height: 100%; }
+#fest .lukk { position: absolute; z-index: 1; top: 1rem; right: 1rem; margin: 0; }
+#fest div { position: relative; padding: 1.5rem; }
+#fest h2 { font-size: clamp(3.2rem, 16vw, 7rem); font-weight: 800; letter-spacing: -.04em; line-height: .95; }
+#fest p { max-width: 24ch; margin: 1rem auto 1.5rem; font-size: 1.25rem; }
+#fest .knapp { background: #ffc163; color: var(--natt); }
+#fest :focus-visible { outline-color: #fff; }

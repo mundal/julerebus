@@ -76,12 +76,13 @@ function varighet(ms) {
 const antallHint = () => Object.values(status.hint).reduce((a, b) => a + b, 0);
 // Tett på: fem poeng per motiv, ett mindre for hvert steg ut
 const poeng = i => status.svar[i] ? 5 - Math.min(status.hint[i] || 0, 4) : 0;
+const poengspill = () => hus.oppgaver.every(o => o.motiv);
 const sumPoeng = () => hus.oppgaver.reduce((a, _, i) => a + poeng(i), 0);
 function innsats() {
   const hint = antallHint();
   const medHint = hint ? `${hint} hint` : '';
   if (hus.mistenkte) return [`${antallLøst()} av ${hus.oppgaver.length} spor`, medHint, status.anklager && `${status.anklager} ${status.anklager === 1 ? 'feil anklage' : 'feil anklager'}`].filter(Boolean).join(', ').replace(/, ([^,]*)$/, ' og $1');
-  if (hus.oppgaver[0].motiv) return `${sumPoeng()} av ${hus.oppgaver.length * 5} poeng`;
+  if (poengspill()) return `${sumPoeng()} av ${hus.oppgaver.length * 5} poeng`;
   return medHint;
 }
 function resultat() {
@@ -96,7 +97,8 @@ function raskeste() {
 }
 
 // Lenken ligger i selve teksten. Sendes den som eget felt, dropper mange apper teksten.
-const delt = () => `Jeg løste Julerebus nr. ${hus.nr}${resultat()}. Klarer du det bedre? https://jul.heimekontoret.no/#nr-${hus.nr}`;
+const navn = h => h.navn || `Julerebus nr. ${h.nr}`;
+const delt = () => `Jeg løste ${navn(hus)}${resultat()}. Klarer du det bedre? https://jul.heimekontoret.no/#nr-${hus.nr}`;
 const del = $('#del');
 const kopier = $('#kopier');
 // Bildet lages på forhånd, for nettleseren krever at delingen skjer rett etter trykket
@@ -109,13 +111,14 @@ async function klargjørBilde() {
   $('#bilde').removeAttribute('src');
   const sum = innsats();
   const data = await lagBilde({
-    nr: hus.nr,
+    tittel: navn(hus),
+    fest: hus.fest,
     vegg: hus.vegg,
     dør: hus.dør || '#d23b33',
     farger,
     merker: hus.oppgaver.map((o, i) => {
       if (!status.svar[i]) return null;
-      if (o.motiv) return `${poeng(i)} p`;
+      if (poengspill()) return `${poeng(i)} p`;
       return status.hint[i] ? `${status.hint[i]} hint` : '';
     }),
     tid: status.tid ? varighet(status.tid) : 'Løst!',
@@ -126,7 +129,7 @@ async function klargjørBilde() {
   URL.revokeObjectURL(bildeUrl);
   bildeUrl = URL.createObjectURL(bilde);
   $('#bilde').src = bildeUrl;
-  $('#bilde').alt = `Julerebus nr. ${hus.nr} løst${resultat()}`;
+  $('#bilde').alt = `${navn(hus)} løst${resultat()}`;
   del.disabled = false;
 }
 const kanDele = innhold => !!navigator.canShare?.(innhold);
@@ -169,7 +172,6 @@ function flyttInn() {
   document.documentElement.style.setProperty('--vegg', hus.vegg);
   document.documentElement.style.setProperty('--dør', hus.dør || '#d23b33');
   $('meta[name=theme-color]').content = hus.vegg;
-  $('h1').textContent = `Julerebus nr. ${hus.nr}`;
   document.querySelectorAll('dialog[open]').forEach(d => d.close());
   fasade.innerHTML = '';
   vinduer = hus.oppgaver.map((_, i) => {
@@ -199,11 +201,12 @@ function visGate() {
       aria-label="Rebus nr. ${h.nr}${ferdig ? ', løst' : ''}">
       <svg viewBox="0 0 60 64" aria-hidden="true"><path fill="#161f5c" d="M30 2 60 26H0z"/><path fill="${h.vegg}" d="M6 26h48v38H6z"/><path class="rute" d="M12 32h11v12H12zM37 32h11v12H37z"/><path fill="${h.dør || '#d23b33'}" d="M24 48h12v16H24z"/></svg>
       <span>${h.nr}</span></a>`;
-  }).join('') + '<p>Flere hus kommer</p>';
+  }).join('') + `<p>${gate.at(-1).fest ? 'Takk for at du var med!' : 'Flere hus kommer'}</p>`;
 }
 
 function vis() {
   const n = antallLøst();
+  $('h1').textContent = status.ferdig && hus.fest ? 'Godt nyttår!' : navn(hus);
   vinduer.forEach((v, i) => {
     const b = bokstav(i);
     v.classList.toggle('løst', !!b);
@@ -218,15 +221,15 @@ function vis() {
   dør.setAttribute('aria-label', status.ferdig ? 'Døra er åpen' : hus.mistenkte ? 'Døra, pek ut tyven' : 'Døra, skriv inn løsningsordet');
   $('#nullstill').hidden = !n;
   $('#visresultat').hidden = !status.ferdig;
-  if (status.ferdig) $('#status').textContent = `${hus.tekster?.ferdig || 'Døra er åpen!'}${status.tyv ? ` Det var ${status.tyv}.` : ''} Du løste rebusen${resultat()}.${status.beste ? ` Raskeste tid er ${varighet(raskeste())}.` : ''} God jul fra Heimekontoret!`;
+  if (status.ferdig) $('#status').textContent = `${hus.tekster?.ferdig || 'Døra er åpen!'}${status.tyv ? ` Det var ${status.tyv}.` : ''} Du løste rebusen${resultat()}.${status.beste ? ` Raskeste tid er ${varighet(raskeste())}.` : ''} ${hus.fest ? 'Takk for i år fra Heimekontoret!' : 'God jul fra Heimekontoret!'}`;
   else if (n === hus.oppgaver.length) $('#status').textContent = hus.tekster?.alle || 'Alle lysene er tent. Stokk om på bokstavene, og trykk på døra når du har ordet.';
   else if (n) $('#status').textContent = `${n} av ${hus.oppgaver.length} ${hus.tekster?.underveis || 'vinduer er løst. Bokstavene i vinduene blir ordet som åpner døra.'}`;
   else $('#status').textContent = hus.regler || 'Hvert vindu skjuler en rebus. Løs den, så tennes lyset og du får en bokstav. Bokstavene blir ordet som åpner døra.';
+  $('#snøfall').hidden = !status.ferdig || !!hus.fest;
   if (status.ferdig) {
-    snø();
+    if (!hus.fest) snø();
     klargjørBilde();
   }
-  $('#snøfall').hidden = !status.ferdig;
   visGate();
 }
 
@@ -253,16 +256,17 @@ function visHint() {
   if (feil) linjer.unshift(erPakker(aktiv) ? 'Noen fikk feil pakke. Se på ledetrådene en gang til.' : erMotiv(aktiv) && zoomet ? 'Ikke riktig. Bildet zoomer ut ett hakk.' : 'Ikke riktig. Prøv igjen.');
   melding.textContent = linjer.join('\n');
   hintknapp.hidden = sett >= hint.length;
-  hintknapp.textContent = erMotiv(aktiv) && sett < 4 ? 'Zoom ut (ett poeng mindre)' : linjer.length > (feil ? 1 : 0) ? 'Vis et hint til' : 'Vis et hint';
+  hintknapp.textContent = erMotiv(aktiv) && sett < 4 ? (poengspill() ? 'Zoom ut (ett poeng mindre)' : 'Zoom ut (teller som et hint)') : linjer.length > (feil ? 1 : 0) ? 'Vis et hint til' : 'Vis et hint';
 }
 
 function åpne(i) {
+  if (i === 'dør' && status.ferdig && hus.fest) return visFest();
   aktiv = i;
   feil = false;
   felt.value = '';
   const erDør = i === 'dør';
   const løst = erDør ? status.ferdig : status.svar[i];
-  $('#tittel').textContent = erDør ? (løst ? 'God jul!' : hus.mistenkte ? 'Hvem var det?' : 'Løsningsordet') : `Vindu ${i + 1}${hus.oppgaver[i].type ? `: ${hus.oppgaver[i].type}` : ''}`;
+  $('#tittel').textContent = erDør ? (løst ? (hus.fest ? 'Godt nyttår!' : 'God jul!') : hus.mistenkte ? 'Hvem var det?' : 'Løsningsordet') : `Vindu ${i + 1}${hus.oppgaver[i].type ? `: ${hus.oppgaver[i].type}` : ''}`;
   const pakker = erPakker(i);
   const o = erDør ? {} : hus.oppgaver[i];
   const krim = erDør && !!hus.mistenkte;
@@ -291,7 +295,7 @@ function åpne(i) {
     melding.textContent = krim && løst ? `Det var ${status.tyv}! ${hus.tekster.tyv}` : '';
     hintknapp.hidden = true;
   } else if (løst) {
-    melding.textContent = o.spor ? `${løst}. ${o.spor}` : o.funn ? `Riktig! Du fant dette: ${o.funn}\nDu fikk også bokstaven ${bokstav(i)}.` : o.motiv ? `Riktig! ${poeng(i)} poeng og bokstaven ${bokstav(i)}.` : erDør ? 'Du løste alle vinduene og fant ordet.' : pakker ? `${status.svar[i]} fikk stjernepakken og ga deg bokstaven ${bokstav(i)}.` : `${løst} ga deg bokstaven ${bokstav(i)}.`;
+    melding.textContent = o.spor ? `${løst}. ${o.spor}` : o.funn ? `Riktig! Du fant dette: ${o.funn}\nDu fikk også bokstaven ${bokstav(i)}.` : o.motiv ? `Riktig! ${poengspill() ? `${poeng(i)} poeng og bokstaven` : 'Du fikk bokstaven'} ${bokstav(i)}.` : erDør ? 'Du løste alle vinduene og fant ordet.' : pakker ? `${status.svar[i]} fikk stjernepakken og ga deg bokstaven ${bokstav(i)}.` : `${løst} ga deg bokstaven ${bokstav(i)}.`;
     hintknapp.hidden = true;
   } else {
     const { antall, ord } = erDør ? hus.løsning : hus.oppgaver[i];
@@ -364,6 +368,8 @@ function riktig(i, svar) {
   // Spor, funn og motiv vises før vinduet lukkes
   if (i !== 'dør' && (hus.oppgaver[i].spor || hus.oppgaver[i].funn || erMotiv(i))) åpne(i);
   else boks.close();
+  // La døra gli opp før himmelen fyller skjermen
+  if (i === 'dør' && hus.fest) setTimeout(() => { if (status.ferdig && hus.fest) visFest(); }, rolig ? 0 : 1300);
 }
 
 skjema.onsubmit = async e => {
@@ -407,6 +413,7 @@ document.querySelectorAll('dialog').forEach(d => {
   };
 });
 $('#visresultat').onclick = () => $('#kort').showModal();
+$('#festresultat').onclick = () => { $('#fest').close(); $('#kort').showModal(); };
 
 // Krever to trykk, så ingen mister fremgangen ved et uhell
 const nullstill = $('#nullstill');
@@ -462,6 +469,82 @@ function snø() {
       x.arc((n.x * innerWidth + Math.sin(nå / 1400 + n.f) * 12) * s, n.y * innerHeight * s, n.r * s, 0, 7);
       x.fill();
     }
+    requestAnimationFrame(tegn);
+  })(før);
+}
+
+// Nyttårsrakettene fyller skjermen når døra går opp, og når man trykker på den igjen
+function visFest() {
+  const fest = $('#fest');
+  if (fest.open) return;
+  fest.showModal();
+  const c = $('#raketter');
+  const x = c.getContext('2d');
+  const s = Math.min(devicePixelRatio, 2);
+  const B = c.width = innerWidth * s, H = c.height = innerHeight * s;
+  const palett = ['#ffc163', '#ff9f7a', '#f7a8c4', '#fff6d0', '#8fe0c0', '#a9b8ff', '#ff6b5e'];
+  const tilfeldig = (a, b) => a + Math.random() * (b - a);
+  const velg = () => palett[Math.floor(Math.random() * palett.length)];
+  const størst = Math.min(B, H);
+  const smell = (px, py) => {
+    const farge = velg(), kjerne = velg(), kraft = størst * tilfeldig(0.75, 1.15);
+    return Array.from({ length: 110 }, (_, i) => {
+      const v = Math.random() * Math.PI * 2, f = kraft * Math.sqrt(Math.random());
+      return { x: px, y: py, vx: Math.cos(v) * f, vy: Math.sin(v) * f, liv: tilfeldig(0.75, 1), farge: i % 3 ? farge : kjerne };
+    });
+  };
+  x.lineCap = 'round';
+  if (rolig) {
+    // Uten bevegelse: raketter som står stille
+    x.lineWidth = 2.5 * s;
+    [[0.25, 0.18], [0.78, 0.26], [0.3, 0.8], [0.75, 0.74]].forEach(([a, b]) => smell(a * B, b * H).forEach(g => {
+      x.strokeStyle = g.farge;
+      x.beginPath();
+      x.moveTo(a * B + g.vx * 0.13, b * H + g.vy * 0.13);
+      x.lineTo(a * B + g.vx * 0.2, b * H + g.vy * 0.2);
+      x.stroke();
+    }));
+    return;
+  }
+  let opp = [], gnister = [], antall = 0, neste = 0, før = performance.now();
+  (function tegn(nå) {
+    if (!fest.open) return;
+    const dt = Math.max(0, Math.min(nå - før, 50)) / 1000;
+    før = nå;
+    if (nå > neste) {
+      opp.push({ x: B * tilfeldig(0.12, 0.88), y: H, mål: H * (antall % 3 === 2 ? tilfeldig(0.62, 0.78) : tilfeldig(0.1, 0.32)) });
+      neste = nå + (++antall < 24 ? tilfeldig(350, 650) : tilfeldig(900, 1700));
+    }
+    // Forrige bilde tones ned, så gnistene får haler
+    x.globalCompositeOperation = 'destination-out';
+    x.fillStyle = `rgb(0 0 0 / ${Math.min(1, dt * 9)})`;
+    x.fillRect(0, 0, B, H);
+    x.globalCompositeOperation = 'lighter';
+    const strek = (g, fx, fy, bredde) => { x.lineWidth = bredde * s; x.beginPath(); x.moveTo(fx, fy); x.lineTo(g.x, g.y); x.stroke(); };
+    opp = opp.filter(r => {
+      const fy = r.y;
+      r.y -= dt * H * 0.85;
+      x.strokeStyle = '#ffc163';
+      strek(r, r.x, fy, 3);
+      if (r.y > r.mål) return true;
+      gnister.push(...smell(r.x, r.y));
+      return false;
+    });
+    gnister = gnister.filter(g => {
+      const fx = g.x, fy = g.y, brems = Math.exp(-2.6 * dt);
+      g.vx *= brems;
+      g.vy = g.vy * brems + H * 0.12 * dt;
+      g.x += g.vx * dt;
+      g.y += g.vy * dt;
+      g.liv -= dt * 0.55;
+      if (g.liv <= 0) return false;
+      x.globalAlpha = Math.min(1, g.liv * 1.8);
+      x.strokeStyle = g.farge;
+      strek(g, fx, fy, 2.4);
+      return true;
+    });
+    x.globalAlpha = 1;
+    x.globalCompositeOperation = 'source-over';
     requestAnimationFrame(tegn);
   })(før);
 }
